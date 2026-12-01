@@ -49,7 +49,7 @@ assets/img/           프로필·파비콘·공유 썸네일
 - 저장소: `honeytem/honeytem.github.io` (public, 조직 사이트)
 - 호스팅: GitHub Pages — **Settings → Pages → Source: `Deploy from a branch` / Branch: `main` / Folder: `/ (root)`**
   (Pickle의 GitHub 앱 토큰에는 Pages 설정 권한이 없어서, 이 설정만 사람이 한 번 켜 두면 이후로는 push만으로 자동 배포됩니다.)
-- 배포 확인: https://honeytem.github.io/ (push 후 1~2분 안에 반영)
+- 배포 확인: https://honeytem.github.io/ (HTTP 200, 2026-12-01 조직 사이트로 이전)
 - 쿠팡 파트너스 링크는 `data/products.json`의 `url`에 넣어 관리합니다. (계정 정보는 저장소에 적지 않습니다)
 
 ## 수정 후 캐시 주의
