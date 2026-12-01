@@ -8,25 +8,29 @@
   },
   "updated": "2026-12-01",
   "placeholder": true,
-  "placeholder_message": "상품 링크를 준비 중이에요. 곧 실제 쿠팡 링크로 연결됩니다. 아래 카드는 화면 예시예요.",
+  "placeholder_message": "원하는 번호나 제품명을 검색하면 쿠팡 링크로 바로 연결돼요. 002번 이후 상품은 순차 오픈 예정이에요.",
   "products": [
     {
       "code": "001",
-      "title": "3in1 멀티 고속 충전 케이블",
-      "category": "it",
-      "summary": "USB-C·8핀·마이크로 한 줄로. 가방엔 이것 하나면 충분.",
-      "price": "1만 원대",
-      "image": "",
-      "url": "",
+      "title": "카누들 셰이프 이스케이프 (러닝리소스 EDI2808)",
+      "category": "toy",
+      "summary": "작은 케이스 안에서 도형을 맞춰 판을 탈출시키는 3D 퍼즐. 8세 이상 1인 두뇌게임.",
+      "price": "5만 원대",
+      "image": "assets/img/001.jpg",
+      "url": "https://link.coupang.com/a/i7wkpO1Udw",
       "tags": [
-        "케이블",
-        "충전기",
-        "충전",
-        "usb",
-        "c타입"
+        "카누들",
+        "kanoodle",
+        "셰이프이스케이프",
+        "쉐이프이스케이프",
+        "퍼즐",
+        "보드게임",
+        "두뇌게임",
+        "두뇌트레이닝",
+        "러닝리소스",
+        "edi2808"
       ],
-      "emoji": "🔌",
-      "sample": true
+      "emoji": "🧩"
     },
     {
       "code": "002",

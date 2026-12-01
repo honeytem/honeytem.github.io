@@ -4,7 +4,7 @@
 GitHub Pages로 배포되며 주소는 **https://honeytem.github.io/** 입니다.
 
 - 상품 검색: 방문자가 제품번호(`001`)나 제품명(`보조배터리`)을 입력하면 바로 걸러집니다.
-- 카테고리: 전체 / 디지털·IT / 생활·수납 / 차량·캠핑
+- 카테고리: 전체 / 디지털·IT / 생활·수납 / 완구·퍼즐 / 차량·캠핑
 - 공유 링크로 바로 검색되게 할 수도 있습니다: `https://honeytem.github.io/?q=003`
 - 하단에 쿠팡 파트너스 고지 문구가 고정으로 표시됩니다.
 
@@ -16,7 +16,7 @@ GitHub Pages로 배포되며 주소는 **https://honeytem.github.io/** 입니다
 {
   "code": "008",
   "title": "상품 이름",
-  "category": "it",           // it | living | car
+  "category": "it",           // it | living | toy | car
   "summary": "한 줄 평 (30~45자 권장)",
   "price": "1~2만 원대",
   "image": "assets/img/products/008.jpg",  // 없으면 빈 문자열 (카테고리 아이콘으로 표시)
@@ -27,8 +27,8 @@ GitHub Pages로 배포되며 주소는 **https://honeytem.github.io/** 입니다
 ```
 
 ### 실제 상품으로 바꿀 때
-1. `products` 배열에서 `"sample": true` 인 예시 항목을 지우고 실제 상품을 넣습니다.
-2. 파일 위쪽의 `"placeholder": true` 를 `"false"` 로 바꿉니다. (상단 '준비 중' 안내가 사라집니다)
+1. `products` 배열에서 `"sample": true` 인 예시 항목을 지우고 실제 상품을 넣습니다. (예: `001` 카누들 셰이프 이스케이프는 실제 상품으로 교체 완료, `sample` 태그 없음)
+2. 모든 항목이 실제 상품이 되면 파일 위쪽의 `"placeholder": true` 를 `"false"` 로 바꿉니다. (상단 안내 배너가 사라집니다) 예시가 하나라도 남아 있으면 `true`로 두고 안내 문구로 예시 여부를 알립니다.
 3. `"updated": "2026-12-01"` 날짜를 갱신합니다.
 4. `git add -A && git commit -m "상품 추가" && git push` (main 브랜치 → GitHub Pages 자동 배포)
 
@@ -54,4 +54,4 @@ assets/img/           프로필·파비콘·공유 썸네일
 
 ## 수정 후 캐시 주의
 
-`index.html`에서 CSS·JS를 불러올 때 `?v=20261201c` 같은 버전을 붙여 두었습니다. `style.css`나 `app.js`를 고치면 이 숫자를 한 글자 올려 주세요(예: `20261201d`). 그러지 않으면 방문자 브라우저가 예전 파일을 계속 쓸 수 있습니다. `products.json`은 캐시를 쓰지 않으므로 상품만 고칠 때는 그대로 두면 됩니다.
+`index.html`에서 CSS·JS를 불러올 때 `?v=20261201d` 같은 버전을 붙여 두었습니다. `style.css`나 `app.js`를 고치면 이 숫자를 한 글자 올려 주세요(예: `20261201d`). 그러지 않으면 방문자 브라우저가 예전 파일을 계속 쓸 수 있습니다. `products.json`은 캐시를 쓰지 않으므로 상품만 고칠 때는 그대로 두면 됩니다.
