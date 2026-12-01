@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>꿀템공략 | 1~3만 원대 가성비 IT·생활꿀템</title>
+<meta name="description" content="1~3만 원대 가성비 IT·생활꿀템 큐레이션. 영상에서 본 제품번호(001 등)를 검색창에 입력하면 바로 찾을 수 있어요.">
+<meta name="theme-color" content="#0b1424">
+<link rel="canonical" href="https://honeytem.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="꿀템공략 | 1~3만 원대 가성비 IT·생활꿀템">
+<meta property="og:description" content="영상에서 본 제품번호를 검색창에 입력해 보세요. 1~3만 원대 가성비 꿀템만 모았습니다.">
+<meta property="og:url" content="https://honeytem.github.io/">
+<meta property="og:image" content="https://honeytem.github.io/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+
+<link rel="stylesheet" href="assets/css/style.css?v=20261201d">
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="avatar-wrap">
+      <img class="avatar" src="assets/img/profile.png" width="512" height="512" alt="꿀템공략 프로필 이미지">
+      <span class="avatar-check" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </span>
+    </div>
+    <h1 class="name">꿀템공략</h1>
+    <p class="handle">@honeytem_target</p>
+    <p class="bio">1~3만 원대 가성비 IT·생활꿀템 큐레이션</p>
+    <nav class="socials" aria-label="SNS 바로가기">
+      <a class="sns sns-ig" href="https://www.instagram.com/honeytem_target/" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>
+        인스타그램
+      </a>
+      <a class="sns sns-th" href="https://www.threads.com/@honeytem_target" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c5 0 8-3.2 8-8.4C20 8 16.6 2.6 12 2.6S4 8 4 13.6C4 18.8 7 22 12 22Z"/><path d="M9.4 14.6c.6 1.6 2.1 2.1 3.3 1.9 1.6-.3 2.4-1.6 2.1-2.9-.3-1.2-1.7-1.7-3-1.5-1.7.2-2.6 1.3-2.1 2.6"/></svg>
+        스레드
+      </a>
+    </nav>
+  </header>
+
+  <section class="search-block" aria-label="상품 검색과 카테고리">
+    <div class="search-field">
+      <svg class="search-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+      <input id="q" type="search" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+             placeholder="제품번호(001) 또는 제품명 검색" aria-label="제품번호 또는 제품명으로 검색">
+      <button id="clear" class="clear-btn" type="button" aria-label="검색어 지우기" hidden>
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="cats" role="group" aria-label="카테고리 필터">
+      <button class="cat is-on" type="button" data-cat="all" aria-pressed="true">전체 <span class="cat-n"></span></button>
+      <button class="cat" type="button" data-cat="it" aria-pressed="false">디지털·IT <span class="cat-n"></span></button>
+      <button class="cat" type="button" data-cat="living" aria-pressed="false">생활·수납 <span class="cat-n"></span></button>
+      <button class="cat" type="button" data-cat="car" aria-pressed="false">차량·캠핑 <span class="cat-n"></span></button>
+    </div>
+  </section>
+
+  <div id="notice" class="notice" hidden>
+    <span class="notice-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+    </span>
+    <p class="notice-txt"><b>상품 링크를 준비 중이에요.</b> 곧 실제 쿠팡 링크로 연결됩니다. 아래 카드는 화면 예시예요.</p>
+  </div>
+
+  <p class="count" id="count" aria-live="polite"></p>
+
+  <main id="list" class="list" aria-label="상품 목록"></main>
+
+  <div id="empty" class="empty" hidden>
+    <p class="empty-title">검색 결과가 없어요</p>
+    <p class="empty-sub">제품번호(예: 001)나 다른 키워드로 찾아보세요.</p>
+    <button class="empty-reset" type="button" id="reset">전체 상품 보기</button>
+  </div>
+
+  <div id="loading" class="loading" aria-hidden="true">
+    <span class="sk"></span><span class="sk"></span><span class="sk"></span>
+  </div>
+
+</div>
+
+<footer class="disclaimer">
+  이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/app.js?v=20261201c"></script>
+</body>
+</html>

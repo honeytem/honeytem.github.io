@@ -1,0 +1,138 @@
+{
+  "brand": {
+    "name": "꿀템공략",
+    "handle": "@honeytem_target",
+    "bio": "1~3만 원대 가성비 IT·생활꿀템 큐레이션",
+    "instagram": "https://www.instagram.com/honeytem_target/",
+    "threads": "https://www.threads.com/@honeytem_target"
+  },
+  "updated": "2026-12-01",
+  "placeholder": true,
+  "placeholder_message": "상품 링크를 준비 중이에요. 곧 실제 쿠팡 링크로 연결됩니다. 아래 카드는 화면 예시예요.",
+  "products": [
+    {
+      "code": "001",
+      "title": "3in1 멀티 고속 충전 케이블",
+      "category": "it",
+      "summary": "USB-C·8핀·마이크로 한 줄로. 가방엔 이것 하나면 충분.",
+      "price": "1만 원대",
+      "image": "",
+      "url": "",
+      "tags": [
+        "케이블",
+        "충전기",
+        "충전",
+        "usb",
+        "c타입"
+      ],
+      "emoji": "🔌",
+      "sample": true
+    },
+    {
+      "code": "002",
+      "title": "초슬림 접이식 노트북 거치대",
+      "category": "it",
+      "summary": "각도 6단 조절, 접으면 1cm. 카페에서도 부담 없어요.",
+      "price": "1~2만 원대",
+      "image": "",
+      "url": "",
+      "tags": [
+        "거치대",
+        "노트북",
+        "스탠드",
+        "받침대"
+      ],
+      "emoji": "💻",
+      "sample": true
+    },
+    {
+      "code": "003",
+      "title": "미니 보조배터리 10,000mAh",
+      "category": "it",
+      "summary": "주머니에 쏙. 휴대폰 두 번은 넉넉히 충전돼요.",
+      "price": "1~2만 원대",
+      "image": "",
+      "url": "",
+      "tags": [
+        "보조배터리",
+        "배터리",
+        "충전",
+        "고속충전"
+      ],
+      "emoji": "🔋",
+      "sample": true
+    },
+    {
+      "code": "004",
+      "title": "접이식 3단 슬라이딩 수납장",
+      "category": "living",
+      "summary": "냉장고·세탁기 옆 자투리 공간에 딱 맞는 폭.",
+      "price": "2~3만 원대",
+      "image": "",
+      "url": "",
+      "tags": [
+        "수납",
+        "선반",
+        "정리",
+        "수납장",
+        "틈새"
+      ],
+      "emoji": "🧺",
+      "sample": true
+    },
+    {
+      "code": "005",
+      "title": "자석 부착형 메모 홀더",
+      "category": "living",
+      "summary": "냉장고에 붙여 영수증과 메모를 한곳에 모아요.",
+      "price": "1만 원대",
+      "image": "",
+      "url": "",
+      "tags": [
+        "자석",
+        "메모",
+        "정리",
+        "홀더",
+        "냉장고"
+      ],
+      "emoji": "📌",
+      "sample": true
+    },
+    {
+      "code": "006",
+      "title": "차량용 트렁크 접이식 수납 박스",
+      "category": "car",
+      "summary": "접으면 5cm, 펴면 장바구니 크기. 트렁크 정리 끝.",
+      "price": "2~3만 원대",
+      "image": "",
+      "url": "",
+      "tags": [
+        "차량",
+        "트렁크",
+        "수납",
+        "정리",
+        "박스"
+      ],
+      "emoji": "🧰",
+      "sample": true
+    },
+    {
+      "code": "007",
+      "title": "캠핑 LED 랜턴 겸 보조배터리",
+      "category": "car",
+      "summary": "3단 밝기 조절 + 비상 충전. 1인 캠핑 필수템.",
+      "price": "2만 원대",
+      "image": "",
+      "url": "",
+      "tags": [
+        "랜턴",
+        "캠핑",
+        "조명",
+        "보조배터리",
+        "차박"
+      ],
+      "emoji": "🏕️",
+      "sample": true
+    }
+  ]
+}
