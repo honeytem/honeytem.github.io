@@ -10,7 +10,7 @@
   var CAT_LABEL = { it: '디지털·IT', living: '생활·수납', car: '차량·캠핑', toy: '완구·퍼즐' };
   var CAT_EMOJI = { it: '💡', living: '🧺', car: '🚗', toy: '🧩' };
 
-  var state = { all: [], q: '', cat: 'all', placeholder: false };
+  var state = { all: [], q: '', cat: 'all' };
 
   var $q = document.getElementById('q');
   var $clear = document.getElementById('clear');
@@ -87,7 +87,6 @@
       '<div class="body">' +
         '<div class="meta">' +
           '<span class="tag-cat">' + esc(cat) + '</span>' +
-          (p.sample ? '<span class="tag-sample">예시</span>' : '') +
         '</div>' +
         '<h2 class="title">' + highlight(p.title || '', state.q) + '</h2>' +
         (p.summary ? '<p class="summary">' + esc(p.summary) + '</p>' : '') +
@@ -131,6 +130,8 @@
       }).length;
       var span = b.querySelector('.cat-n');
       if (span) span.textContent = n ? n : '';
+      // 상품이 하나도 없는 카테고리는 칩을 감춘다. (그 카테고리 상품이 추가되면 자동으로 다시 나타남)
+      b.hidden = n === 0;
     });
   }
 
@@ -243,10 +244,13 @@
         state.all = (data.products || []).slice().sort(function (a, b) {
           return pad(a.code).localeCompare(pad(b.code));
         });
-        state.placeholder = data.placeholder === true;
-        $notice.hidden = !state.placeholder || state.all.length === 0;
+        $notice.hidden = state.all.length === 0;
         $loading.remove();
         renderCatCounts();
+        // 상품이 없는 카테고리로 들어온 옛 링크(?cat=living 등)는 전체로 돌린다
+        if (state.cat !== 'all' && !state.all.some(function (p) { return !p.hidden && p.category === state.cat; })) {
+          setCat('all');
+        }
         render();
       })
       .catch(function (err) {

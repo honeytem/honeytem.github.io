@@ -344,15 +344,6 @@ body{
   color:var(--muted);
   letter-spacing:.01em;
 }
-.tag-sample{
-  font-size:9.5px;
-  font-weight:800;
-  letter-spacing:.02em;
-  color:#20200a;
-  background:rgba(247,183,51,.72);
-  border-radius:5px;
-  padding:1.5px 5px;
-}
 .title{
   margin:0;
   font-size:15px;
