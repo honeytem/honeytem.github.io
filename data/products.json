@@ -6,7 +6,7 @@
     "instagram": "https://www.instagram.com/honeytem_target/",
     "threads": "https://www.threads.com/@honeytem_target"
   },
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "products": [
     {
       "code": "001",
@@ -29,6 +29,35 @@
         "edi2808"
       ],
       "emoji": "🧩"
+    },
+    {
+      "code": "002",
+      "title": "BIKASU 무타공 벽걸이 뮤직 복싱 머신 (38cm)",
+      "category": "fitness",
+      "summary": "벽에 붙여 쓰는 6타겟 LED 복싱 머신. 블루투스 음악에 맞춰 리듬게임처럼 운동해요.",
+      "price": "4만 원대",
+      "image": "assets/img/002.jpg",
+      "url": "https://link.coupang.com/a/i827ON11gW",
+      "tags": [
+        "복싱머신",
+        "뮤직복싱",
+        "뮤직복싱머신",
+        "복싱샌드백",
+        "샌드백",
+        "무타공",
+        "벽걸이샌드백",
+        "홈트",
+        "홈트레이닝",
+        "다이어트",
+        "스트레스해소",
+        "블루투스",
+        "LED",
+        "6타겟",
+        "BIKASU",
+        "비카수",
+        "겨울방학"
+      ],
+      "emoji": "🥊"
     }
   ]
 }

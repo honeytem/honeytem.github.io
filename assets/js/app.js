@@ -7,8 +7,8 @@
 (function () {
   'use strict';
 
-  var CAT_LABEL = { it: '디지털·IT', living: '생활·수납', car: '차량·캠핑', toy: '완구·퍼즐' };
-  var CAT_EMOJI = { it: '💡', living: '🧺', car: '🚗', toy: '🧩' };
+  var CAT_LABEL = { it: '디지털·IT', living: '생활·수납', car: '차량·캠핑', toy: '완구·퍼즐', fitness: '운동·홈트' };
+  var CAT_EMOJI = { it: '💡', living: '🧺', car: '🚗', toy: '🧩', fitness: '💪' };
 
   var state = { all: [], q: '', cat: 'all' };
 
