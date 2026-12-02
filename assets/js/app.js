@@ -31,6 +31,31 @@
   function pad(code) {
     return String(code == null ? '' : code).trim().padStart(3, '0');
   }
+
+  /* ── 유입·클릭 추적 (GoatCounter) ───── */
+  // SNS 링크에 붙이는 유입 꼬리표. syncUrl()이 주소를 다시 쓸 때 지우지 않는다.
+  var TRACK_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'ref', 'src', 'source'];
+
+  function track(vars) {
+    var g = window.goatcounter;
+    if (!g || typeof g.count !== 'function') return;
+    try { g.count(vars); } catch (e) { /* 추적 실패가 화면 동작을 막지 않게 */ }
+  }
+
+  // count.js(async)가 아직 안 왔으면 잠깐 기다렸다 보낸다.
+  function trackWhenReady(vars, tries) {
+    if (window.goatcounter && typeof window.goatcounter.count === 'function') return track(vars);
+    tries = tries || 0;
+    if (tries < 20) setTimeout(function () { trackWhenReady(vars, tries + 1); }, 250);
+  }
+
+  function byCode(code) {
+    for (var i = 0; i < state.all.length; i++) {
+      if (pad(state.all[i].code) === code) return state.all[i];
+    }
+    return null;
+  }
+
   function norm(s) {
     return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, '');
   }
@@ -147,9 +172,15 @@
 
   function syncUrl() {
     if (!window.history || !window.history.replaceState) return;
+    var cur = new URLSearchParams(window.location.search);
     var params = new URLSearchParams();
     if (state.q) params.set('q', state.q);
     if (state.cat !== 'all') params.set('cat', state.cat);
+    // SNS에서 들어온 유입 꼬리표는 검색·카테고리를 눌러도 유지한다.
+    TRACK_KEYS.forEach(function (k) {
+      var v = cur.get(k);
+      if (v) params.set(k, v);
+    });
     var qs = params.toString();
     try {
       history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
@@ -208,11 +239,21 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
-  // 링크가 아직 없는 카드: 클릭/키보드로 준비 중 안내
   $list.addEventListener('click', function (e) {
     var card = e.target.closest('.card');
     if (!card) return;
-    if (card.tagName === 'A') return;
+    if (card.tagName === 'A') {
+      // 쿠팡 이동은 그대로 두고 클릭 이벤트만 보낸다 (sendBeacon이라 이동에 영향 없음)
+      var code = card.getAttribute('data-code') || '';
+      var item = byCode(code);
+      track({
+        path: 'click-' + code,
+        title: '상품클릭 ' + code + (item && item.title ? ' ' + item.title : ''),
+        event: true
+      });
+      return;
+    }
+    // 링크가 아직 없는 카드: 준비 중 안내
     e.preventDefault();
     toast('🔧 이 상품의 쿠팡 링크를 준비 중이에요. 곧 연결됩니다!');
   });
@@ -230,7 +271,12 @@
     var q = params.get('q') || '';
     var cat = params.get('cat') || 'all';
     if (q) { $q.value = q; state.q = q; $clear.hidden = false; }
-    if (['all', 'it', 'living', 'car', 'toy'].indexOf(cat) !== -1) setCat(cat);
+    if (['all', 'it', 'living', 'car', 'toy', 'fitness'].indexOf(cat) !== -1) setCat(cat);
+    // ?q=001 처럼 특정 상품으로 들어온 방문은 따로 남긴다 (유입 채널별 관심 상품 파악용)
+    if (/^\d+$/.test(q.trim())) {
+      var code = pad(q.trim());
+      trackWhenReady({ path: 'view-' + code, title: '상품 딥링크 ' + code, event: true });
+    }
   }
 
   function boot() {
