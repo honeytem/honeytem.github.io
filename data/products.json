@@ -6,7 +6,7 @@
     "instagram": "https://www.instagram.com/honeytem_target/",
     "threads": "https://www.threads.com/@honeytem_target"
   },
-  "updated": "2026-12-02",
+  "updated": "2026-12-03",
   "products": [
     {
       "code": "001",
@@ -58,6 +58,34 @@
         "겨울방학"
       ],
       "emoji": "🥊"
+    },
+    {
+      "code": "003",
+      "title": "산리오 마이멜로디 ATM형 금고 저금통 (지문·비밀번호)",
+      "category": "toy",
+      "summary": "지폐를 넣으면 ATM처럼 자동으로 빨려 들어가는 어린이 저금통. 지문 센서와 숫자 비밀번호로 잠그고, 넣은 금액이 표시돼요.",
+      "price": "2만 원대",
+      "image": "assets/img/003.jpg",
+      "url": "https://link.coupang.com/a/jaPmxmvOla",
+      "tags": [
+        "저금통",
+        "ATM저금통",
+        "어린이저금통",
+        "지문인식저금통",
+        "비밀번호저금통",
+        "금고저금통",
+        "마이멜로디",
+        "산리오",
+        "용돈교육",
+        "경제교육",
+        "저축습관",
+        "용돈관리",
+        "초등선물",
+        "어린이날선물",
+        "크리스마스선물",
+        "겨울방학"
+      ],
+      "emoji": "🐷"
     }
   ]
 }
