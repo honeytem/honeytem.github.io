@@ -6,7 +6,7 @@
     "instagram": "https://www.instagram.com/honeytem_target/",
     "threads": "https://www.threads.com/@honeytem_target"
   },
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "products": [
     {
       "code": "001",
@@ -86,6 +86,34 @@
         "겨울방학"
       ],
       "emoji": "🐷"
+    },
+    {
+      "code": "004",
+      "title": "유니콘 어드벤트 캘린더 24칸 선물상자 세트 (퍼플·핑크)",
+      "category": "toy",
+      "summary": "12월 1일부터 하루 한 칸씩 여는 24칸 어드벤트 캘린더. 팔찌·목걸이·브러시·선글라스 등 24가지 액세서리가 들어 있어요.",
+      "price": "3만 원대",
+      "image": "assets/img/004.jpg",
+      "url": "https://link.coupang.com/a/jcr2q7zpym",
+      "tags": [
+        "어드벤트캘린더",
+        "어드벤트캘린더24일",
+        "24칸선물상자",
+        "카운트다운캘린더",
+        "유니콘",
+        "유니콘캘린더",
+        "공주선물",
+        "여아선물",
+        "딸선물",
+        "크리스마스선물",
+        "크리스마스캘린더",
+        "초등선물",
+        "액세서리세트",
+        "팔찌",
+        "목걸이",
+        "겨울방학"
+      ],
+      "emoji": "🦄"
     }
   ]
 }
