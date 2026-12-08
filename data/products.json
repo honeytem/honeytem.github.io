@@ -6,7 +6,7 @@
     "instagram": "https://www.instagram.com/honeytem_target/",
     "threads": "https://www.threads.com/@honeytem_target"
   },
-  "updated": "2026-12-04",
+  "updated": "2026-12-08",
   "products": [
     {
       "code": "001",
@@ -114,6 +114,34 @@
         "겨울방학"
       ],
       "emoji": "🦄"
+    },
+    {
+      "code": "005",
+      "title": "FoldAir 레이저 추적 벽타는 RC카 (전광 레드·블루)",
+      "category": "toy",
+      "summary": "벽과 천장을 그대로 달리는 RC카. 총 모양 리모컨의 레이저를 따라 벽에 붙고, LED 불빛까지 켜져요. USB 충전식, 색상은 레드·블루 중 선택.",
+      "price": "3만 원대",
+      "image": "assets/img/005.jpg",
+      "url": "https://link.coupang.com/a/jiUApZq3W1",
+      "tags": [
+        "벽타는자동차",
+        "벽타는RC카",
+        "벽타는알씨카",
+        "무중력RC카",
+        "벽주행RC카",
+        "천장주행",
+        "RC카",
+        "무선조종자동차",
+        "레이저리모컨",
+        "LED RC카",
+        "남아장난감",
+        "아들선물",
+        "조카선물",
+        "집콕놀이",
+        "겨울방학",
+        "FoldAir"
+      ],
+      "emoji": "🚗"
     }
   ]
 }
