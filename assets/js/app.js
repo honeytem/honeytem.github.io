@@ -7,8 +7,8 @@
 (function () {
   'use strict';
 
-  var CAT_LABEL = { it: '디지털·IT', living: '생활·수납', car: '차량·캠핑', toy: '완구·퍼즐', fitness: '운동·홈트' };
-  var CAT_EMOJI = { it: '💡', living: '🧺', car: '🚗', toy: '🧩', fitness: '💪' };
+  var CAT_LABEL = { it: '디지털·IT', living: '생활·수납', car: '차량·캠핑', toy: '완구·퍼즐', fitness: '운동·홈트', kitchen: '요리·양념' };
+  var CAT_EMOJI = { it: '💡', living: '🧺', car: '🚗', toy: '🧩', fitness: '💪', kitchen: '🍳' };
 
   var state = { all: [], q: '', cat: 'all' };
 
@@ -271,7 +271,7 @@
     var q = params.get('q') || '';
     var cat = params.get('cat') || 'all';
     if (q) { $q.value = q; state.q = q; $clear.hidden = false; }
-    if (['all', 'it', 'living', 'car', 'toy', 'fitness'].indexOf(cat) !== -1) setCat(cat);
+    if (['all', 'it', 'living', 'car', 'toy', 'fitness', 'kitchen'].indexOf(cat) !== -1) setCat(cat);
     // ?q=001 처럼 특정 상품으로 들어온 방문은 따로 남긴다 (유입 채널별 관심 상품 파악용)
     if (/^\d+$/.test(q.trim())) {
       var code = pad(q.trim());

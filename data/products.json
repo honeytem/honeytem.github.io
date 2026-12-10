@@ -6,7 +6,7 @@
     "instagram": "https://www.instagram.com/honeytem_target/",
     "threads": "https://www.threads.com/@honeytem_target"
   },
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "products": [
     {
       "code": "001",
@@ -227,6 +227,34 @@
         "두뇌발달"
       ],
       "emoji": "🧱"
+    },
+    {
+      "code": "009",
+      "title": "샘표 양조간장 701 (860ml, 1개)",
+      "category": "kitchen",
+      "summary": "T.N 1.7% 특급 양조간장. 간장버터구이·조림·볶음 양념의 기본이 되는 진한 간장입니다. 상품평 5만 5천 건 이상.",
+      "price": "1만 원대",
+      "image": "assets/img/009.jpg",
+      "url": "https://link.coupang.com/a/jmDkQoloVE",
+      "tags": [
+        "간장",
+        "양조간장",
+        "진간장",
+        "양조간장701",
+        "샘표",
+        "샘표간장",
+        "간장버터",
+        "간장버터구이",
+        "닭다리살",
+        "닭다리살구이",
+        "밥도둑",
+        "안주",
+        "집밥",
+        "레시피",
+        "양념",
+        "요리"
+      ],
+      "emoji": "🍳"
     }
   ]
 }
