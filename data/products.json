@@ -6,7 +6,7 @@
     "instagram": "https://www.instagram.com/honeytem_target/",
     "threads": "https://www.threads.com/@honeytem_target"
   },
-  "updated": "2026-12-10",
+  "updated": "2026-12-14",
   "products": [
     {
       "code": "001",
@@ -255,6 +255,34 @@
         "요리"
       ],
       "emoji": "🍳"
+    },
+    {
+      "code": "010",
+      "title": "ZOLYX 접이식 4구 신발건조기 (HXQ11)",
+      "category": "living",
+      "summary": "양옆 날개를 펴면 4구로 늘어나 운동화 두 켤레를 한 번에 말려요. 건조·살균·탈취·강력 4가지 모드, 48도 항온, UV 살균, 타이머. 다 쓰면 접어서 신발장 틈에 보관합니다.",
+      "price": "2만 원대",
+      "image": "assets/img/010.jpg",
+      "url": "https://link.coupang.com/a/jtamwx2UQC",
+      "tags": [
+        "신발건조기",
+        "접이식신발건조기",
+        "4구신발건조기",
+        "운동화건조기",
+        "부츠건조기",
+        "장갑건조",
+        "신발냄새",
+        "발냄새",
+        "신발살균",
+        "UV살균",
+        "겨울육아템",
+        "겨울준비물",
+        "현관정리",
+        "아이신발",
+        "신발관리",
+        "가성비가전"
+      ],
+      "emoji": "👟"
     }
   ]
 }
