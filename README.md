@@ -21,7 +21,12 @@ GitHub Pages로 배포되며 주소는 **https://honeytem.github.io/** 입니다
   "summary": "한 줄 평 (30~45자 권장)",
   "price": "1~2만 원대",
   "image": "assets/img/products/008.jpg",  // 없으면 빈 문자열 (카테고리 아이콘으로 표시)
-  "url": "https://link.coupang.com/a/xxxxx", // 쿠팡 파트너스 링크
+  "url": "https://link.coupang.com/a/xxxxx", // 쿠팡 파트너스 링크 (기본값·fallback)
+  "channels": {                            // 채널별 쿠팡 파트너스 링크 (선택)
+    "instagram": "https://link.coupang.com/a/igxxxxx",
+    "threads": "https://link.coupang.com/a/thxxxxx",
+    "tiktok": "https://link.coupang.com/a/ttxxxxx"
+  },
   "tags": ["검색어", "키워드"],
   "emoji": "🔌"               // 이미지 없을 때 카드에 쓸 아이콘 (선택)
 }
@@ -35,6 +40,21 @@ GitHub Pages로 배포되며 주소는 **https://honeytem.github.io/** 입니다
 5. `git add -A && git commit -m "상품 추가" && git push` (main 브랜치 → GitHub Pages 자동 배포)
 
 `url`이 빈 상품은 클릭하면 "링크 준비 중" 안내만 뜨고, 외부로 나가지 않습니다.
+
+## 채널별 쿠팡 링크 (채널 아이디)
+
+방문자가 어느 SNS에서 왔는지에 따라 **다른 쿠팡 파트너스 링크**로 보내, 쿠팡 파트너스 리포트의
+**채널 ID별 실적**에서 인스타·스레드·틱톡 수익이 따로 잡히게 하는 구조입니다.
+
+- 쿠팡 파트너스 → 마이 페이지 → **채널 아이디 관리**에서 채널 ID를 만듭니다. (계정당 10개까지, 영문·숫자 8~20자)
+  현재 사용 중: `instagram01` · `threads01` · `tiktok01` (2026-12-17 생성)
+- 그 채널 ID를 고른 상태에서 **간편 링크 만들기**로 상품 URL의 단축 링크를 발급합니다. 채널마다 단축 링크가 따로 나옵니다.
+- 발급한 링크를 `products.json`의 `channels`에 넣습니다. (리다이렉트 주소의 `subid=` 값이 채널 ID입니다 — `curl -I` 로 확인 가능)
+- `app.js`의 `channelFromUrl()` 규칙: `utm_source` → `ref` → `src` → `source` 순서로 읽고
+  `instagram`(insta·ig) / `threads`(th) / `tiktok`(tt) 로 정규화합니다.
+  해당 채널 링크가 없으면 `url`(기본값)로 연결되므로, 채널 링크를 아직 발급하지 않은 상품도 그대로 동작합니다.
+- **파트너스 링크 생성이 제한된 상품**(법적·판매자 요청)은 채널 링크를 만들 수 없어 기본 `url`로 남겨 둡니다.
+  (2026-12-17 기준 005번·006번이 여기 해당)
 
 ## 유입·클릭 추적 (GoatCounter)
 
@@ -54,11 +74,15 @@ GitHub Pages로 배포되며 주소는 **https://honeytem.github.io/** 입니다
 | 인스타 스토리 | `https://honeytem.github.io/?q=001&utm_source=instagram&utm_campaign=story001` |
 | 스레드 | `https://honeytem.github.io/?q=001&utm_source=threads&utm_campaign=threads001` |
 | 틱톡 | `https://honeytem.github.io/?q=001&utm_source=tiktok&utm_campaign=tiktok001` |
-| 프로필 링크 | `https://honeytem.github.io/?utm_source=profile` |
+| 인스타 프로필 | `https://honeytem.github.io/?ref=instagram` |
+| 스레드 프로필 | `https://honeytem.github.io/?ref=threads` |
+| 틱톡 프로필 | `https://honeytem.github.io/?ref=tiktok` |
 
 - `q=번호`는 필수는 아니지만 넣어 두면 그 상품으로 바로 열리고 `view-번호`로 남습니다.
 - 상품이 002면 `q=002`, 캠페인 이름은 `reels002`처럼 번호만 바꿉니다.
 - `utm_campaign` 없이 `?q=001&ref=threads`처럼 짧게 써도 출처는 잡힙니다(캠페인 묶음만 빠짐).
+- **프로필 링크는 채널마다 다르게** 둡니다. 세 채널의 프로필 링크가 같으면 프로필로 들어온 방문은 어느 채널인지 알 수 없습니다
+  (2026-12-16 002번 구매가 이 경우였습니다). 각 채널 프로필의 링크 칸에 위 표의 해당 줄을 넣어 두세요.
 
 ## 구성
 
@@ -77,7 +101,7 @@ assets/img/           프로필·파비콘·공유 썸네일
   (Pickle의 GitHub 앱 토큰에는 Pages 설정 권한이 없어서, 이 설정만 사람이 한 번 켜 두면 이후로는 push만으로 자동 배포됩니다.)
 - 배포 확인: https://honeytem.github.io/ (HTTP 200, 2026-12-01 조직 사이트로 이전)
 - 통계: https://honeytem.goatcounter.com/ (2026-12-02 추적 연동)
-- 쿠팡 파트너스 링크는 `data/products.json`의 `url`에 넣어 관리합니다. (계정 정보는 저장소에 적지 않습니다)
+- 쿠팡 파트너스 링크는 `data/products.json`의 `url`(기본)·`channels`(채널별)에 넣어 관리합니다. (계정 정보는 저장소에 적지 않습니다)
 
 ## 수정 후 캐시 주의
 

@@ -3,6 +3,7 @@
  * 상품은 data/products.json 하나만 고치면 됩니다. (README.md 참고)
  * 필드: code(제품번호) · title(이름) · category(it|living|car) · summary(한줄평)
  *       price(가격대) · image(썸네일 경로, 선택) · url(쿠팡 링크) · tags(검색 키워드, 선택)
+ *       channels(채널별 쿠팡 링크, 선택: instagram|threads|tiktok — 없으면 url로 연결)
  */
 (function () {
   'use strict';
@@ -47,6 +48,28 @@
     if (window.goatcounter && typeof window.goatcounter.count === 'function') return track(vars);
     tries = tries || 0;
     if (tries < 20) setTimeout(function () { trackWhenReady(vars, tries + 1); }, 250);
+  }
+
+  /* ── 채널별 쿠팡 링크 분기 ─────────── */
+  // SNS 링크의 utm_source(또는 ref/src/source)로 이 방문의 채널을 정하고,
+  // 그 채널의 쿠팡 파트너스 링크(채널 아이디)로 보낸다. 없으면 기본 url을 쓴다.
+  var CHANNEL_ALIAS = {
+    instagram: 'instagram', insta: 'instagram', ig: 'instagram',
+    threads: 'threads', thread: 'threads', th: 'threads',
+    tiktok: 'tiktok', 'tik-tok': 'tiktok', tt: 'tiktok'
+  };
+
+  function channelFromUrl() {
+    var p = new URLSearchParams(window.location.search);
+    var raw = (p.get('utm_source') || p.get('ref') || p.get('src') || p.get('source') || '').trim().toLowerCase();
+    return CHANNEL_ALIAS[raw] || '';
+  }
+
+  function linkFor(product) {
+    var ch = channelFromUrl();
+    var byChannel = product && product.channels ? product.channels[ch] : '';
+    if (ch && typeof byChannel === 'string' && /^https?:\/\//i.test(byChannel)) return byChannel;
+    return product ? product.url : '';
   }
 
   function byCode(code) {
@@ -102,7 +125,8 @@
   function cardHTML(p) {
     var code = pad(p.code);
     var cat = CAT_LABEL[p.category] || '기타';
-    var hasUrl = typeof p.url === 'string' && /^https?:\/\//i.test(p.url);
+    var url = linkFor(p);
+    var hasUrl = typeof url === 'string' && /^https?:\/\//i.test(url);
     var thumb = p.image
       ? '<img src="' + esc(p.image) + '" alt="" loading="lazy" decoding="async">'
       : '<span class="thumb-emoji">' + esc(p.emoji || CAT_EMOJI[p.category] || '🛍️') + '</span>';
@@ -122,7 +146,7 @@
       '</span>';
 
     if (hasUrl) {
-      return '<a class="card" href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer sponsored"' +
+      return '<a class="card" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer sponsored"' +
         ' data-code="' + esc(code) + '" aria-label="' + esc(code + ' ' + (p.title || '') + ' 쿠팡에서 보기') + '">' +
         inner + '</a>';
     }
@@ -246,9 +270,10 @@
       // 쿠팡 이동은 그대로 두고 클릭 이벤트만 보낸다 (sendBeacon이라 이동에 영향 없음)
       var code = card.getAttribute('data-code') || '';
       var item = byCode(code);
+      var ch = channelFromUrl();
       track({
         path: 'click-' + code,
-        title: '상품클릭 ' + code + (item && item.title ? ' ' + item.title : ''),
+        title: '상품클릭 ' + code + (ch ? ' [' + ch + ']' : '') + (item && item.title ? ' ' + item.title : ''),
         event: true
       });
       return;
