@@ -6,7 +6,7 @@
     "instagram": "https://www.instagram.com/honeytem_target/",
     "threads": "https://www.threads.com/@honeytem_target"
   },
-  "updated": "2026-12-14",
+  "updated": "2026-12-17",
   "products": [
     {
       "code": "001",
@@ -283,6 +283,34 @@
         "가성비가전"
       ],
       "emoji": "👟"
+    },
+    {
+      "code": "012",
+      "title": "PCMOS P70 초강력 무선 터보 제트 에어건 (AC2506P70, 블랙)",
+      "category": "living",
+      "summary": "선 없이 들고 쓰는 휴대용 에어건. 4단 풍속(최대 130,000RPM)과 배터리 잔량 표시창, 노즐 5종 구성으로 키보드·차량·창틀 틈새 먼지를 바람으로 날려요. 세차 뒤 물기, 마당 낙엽도 밀어냅니다.",
+      "price": "2만 원대",
+      "image": "assets/img/012.jpg",
+      "url": "https://link.coupang.com/a/jygWfKhVue",
+      "tags": [
+        "무선에어건",
+        "에어건",
+        "휴대용에어건",
+        "무선송풍기",
+        "제트팬",
+        "터보팬",
+        "먼지제거",
+        "컴퓨터청소",
+        "키보드청소",
+        "차량청소",
+        "세차",
+        "낙엽정리",
+        "캠핑",
+        "P70",
+        "PCMOS",
+        "가성비가전"
+      ],
+      "emoji": "💨"
     }
   ]
 }
