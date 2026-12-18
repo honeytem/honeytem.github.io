@@ -6,7 +6,7 @@
     "instagram": "https://www.instagram.com/honeytem_target/",
     "threads": "https://www.threads.com/@honeytem_target"
   },
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "products": [
     {
       "code": "001",
@@ -387,6 +387,37 @@
         "육아템"
       ],
       "emoji": "🐠"
+    },
+    {
+      "code": "014",
+      "title": "아우리넥스 휴대용 셀프 타이어 공기압 주입기 (블랙, 1개)",
+      "category": "car",
+      "summary": "한 손에 들어오는 무선 공기압 주입기. 밸브에 꽂고 목표 압력만 맞춰두면 도달하면 자동 정지. LED 라이트·노즐 4종·C타입 충전·12V 시거잭 케이블 포함, 보조배터리로도 쓸 수 있어요.",
+      "price": "2만 원대",
+      "image": "assets/img/014.jpg",
+      "url": "https://link.coupang.com/a/jzsnnBOjtY",
+      "channels": {
+        "instagram": "https://link.coupang.com/a/jzson8n6S4",
+        "threads": "https://link.coupang.com/a/jzso8ySts4",
+        "tiktok": "https://link.coupang.com/a/jzspUarlsa"
+      },
+      "tags": [
+        "타이어공기압",
+        "공기압주입기",
+        "무선에어펌프",
+        "자동정지",
+        "차량용품",
+        "겨울철타이어",
+        "타이어경고등",
+        "TPMS",
+        "자전거펌프",
+        "캠핑용품",
+        "LED라이트",
+        "보조배터리",
+        "로켓배송",
+        "아우리넥스"
+      ],
+      "emoji": "🚗"
     }
   ]
 }
