@@ -6,7 +6,7 @@
     "instagram": "https://www.instagram.com/honeytem_target/",
     "threads": "https://www.threads.com/@honeytem_target"
   },
-  "updated": "2026-12-18",
+  "updated": "2026-12-20",
   "products": [
     {
       "code": "001",
@@ -484,6 +484,39 @@
         "로켓배송"
       ],
       "emoji": "🧶"
+    },
+    {
+      "code": "017",
+      "title": "아리톡 주방 필터 워터탭 720도 회전 수도꼭지 (거위목 수전용, +필터 2p)",
+      "category": "kitchen",
+      "summary": "거위목 수전에 돌려 끼우는 720도 회전 필터 헤드. 투명 대형 필터통으로 녹물·이물질을 걸러 주고, 버블수·고드름수 2단 물줄기로 바꿔 써요. 필터 2개와 규격별 어댑터, 설치 공구가 함께 들어갑니다.",
+      "price": "1만 원대",
+      "image": "assets/img/017.jpg",
+      "url": "https://link.coupang.com/a/jDk6d5ZWYm",
+      "channels": {
+        "instagram": "https://link.coupang.com/a/jDk7OR007w",
+        "threads": "https://link.coupang.com/a/jDk9fJjwHI",
+        "tiktok": "https://link.coupang.com/a/jDlalurqXk"
+      },
+      "tags": [
+        "수전필터",
+        "수전헤드",
+        "주방수전",
+        "720도회전",
+        "워터탭",
+        "필터워터탭",
+        "물튀김방지",
+        "거위목수전",
+        "싱크대수전",
+        "아리톡",
+        "버블수",
+        "고드름수",
+        "녹물필터",
+        "수전필터헤드",
+        "주방용품",
+        "가성비주방템"
+      ],
+      "emoji": "🚰"
     }
   ]
 }
