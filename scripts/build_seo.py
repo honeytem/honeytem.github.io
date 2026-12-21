@@ -1,0 +1,528 @@
+#!/usr/bin/env python3
+"""꿀템공략 검색용 정적 페이지 생성기.
+
+`data/products.json` 하나만 고치고 이 스크립트를 돌리면 아래가 한 번에 갱신됩니다.
+
+  - p/{code}/index.html  : 상품별 검색용 정적 상세 페이지 (JS 없이도 읽히는 본문)
+  - sitemap.xml          : 메인(/) + 모든 활성 상품 페이지(p/{code}/)
+  - robots.txt           : Allow: / + Sitemap 주소
+  - index.html           : <!-- SEO:LIST:START --> ~ <!-- SEO:LIST:END --> 사이의
+                           <noscript> 전체 상품 목록 (검색 로봇용 텍스트)
+
+사용법 (저장소 루트에서):
+  python3 scripts/build_seo.py          # 생성·갱신
+  python3 scripts/build_seo.py --check  # 파일이 최신인지만 확인 (다르면 종료코드 1)
+
+상품 추가·수정 뒤에는 이 스크립트를 돌리고 index.html·p/·sitemap.xml·products.json을
+함께 커밋·푸시하면 됩니다. (index.html·app.js·style.css는 직접 고치지 않아도 됩니다.)
+"""
+
+from __future__ import annotations
+
+import html
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+
+SITE = "https://honeytem.github.io"
+GENERATOR = "scripts/build_seo.py"
+
+# app.js의 CAT_LABEL·CAT_EMOJI와 같은 값 (다르면 여기만 고치면 됨)
+CATEGORIES = {
+    "it": ("디지털·IT", "💡"),
+    "living": ("생활·수납", "🧺"),
+    "car": ("차량·캠핑", "🚗"),
+    "toy": ("완구·퍼즐", "🧩"),
+    "fitness": ("운동·홈트", "💪"),
+    "kitchen": ("요리·양념", "🍳"),
+}
+
+MARK_START = "<!-- SEO:LIST:START"
+MARK_END = "<!-- SEO:LIST:END -->"
+MARK_RE = re.compile(r"<!-- SEO:LIST:START.*?-->.*?<!-- SEO:LIST:END -->", re.S)
+
+
+# ──────────────────────────────────────────────────────────────
+# 유틸
+# ──────────────────────────────────────────────────────────────
+def esc(value) -> str:
+    return html.escape("" if value is None else str(value), quote=True)
+
+
+def code_of(p: dict) -> str:
+    return str(p.get("code", "")).strip().zfill(3)
+
+
+def short_title(title: str) -> str:
+    """<title>용: 제목 끝의 괄호 부연은 떼고 본 이름만 (예: '(거위목 수전용, +필터 2p)')."""
+    stripped = re.sub(r"\s*\([^()]*\)\s*$", "", title or "").strip()
+    return stripped or (title or "")
+
+
+def abs_url(path: str) -> str:
+    path = (path or "").strip()
+    if re.match(r"^https?://", path, re.I):
+        return path
+    return SITE + "/" + path.lstrip("/")
+
+
+def is_http(url) -> bool:
+    return isinstance(url, str) and bool(re.match(r"^https?://", url.strip(), re.I))
+
+
+def cat_label(p: dict) -> str:
+    return CATEGORIES.get(p.get("category"), ("기타", "🛍️"))[0]
+
+
+def cat_emoji(p: dict) -> str:
+    return p.get("emoji") or CATEGORIES.get(p.get("category"), ("기타", "🛍️"))[1]
+
+
+def page_title(p: dict) -> str:
+    return f"꿀템공략 {code_of(p)} - {short_title(p.get('title', ''))} | 꿀템공략"
+
+
+def meta_description(p: dict) -> str:
+    code = code_of(p)
+    title = (p.get("title") or "").strip()
+    summary = (p.get("summary") or "").strip()
+    price = (p.get("price") or "").strip()
+    text = f"꿀템공략 {code}번 {title}"
+    if summary:
+        text += f". {summary}"
+    if price:
+        text += f" 가격대 {price}."
+    return text
+
+
+def load_products(root: Path) -> tuple[dict, list[dict]]:
+    data = json.loads((root / "data" / "products.json").read_text(encoding="utf-8"))
+    products = [p for p in data.get("products", []) if not p.get("hidden")]
+    products.sort(key=code_of)
+    return data, products
+
+
+# ──────────────────────────────────────────────────────────────
+# 상품 상세 페이지 (p/{code}/index.html)
+# ──────────────────────────────────────────────────────────────
+DETAIL_CSS = """
+:root{--bg:#0b1424;--bg-soft:#101c30;--surface:#152137;--surface-2:#1a2942;--line:rgba(255,255,255,.075);--line-gold:rgba(247,183,51,.22);--gold:#f7b733;--gold-soft:rgba(247,183,51,.12);--text:#eef3fb;--muted:#93a2b9;--muted-2:#6f7e96;--radius:18px;--shadow:0 10px 28px -14px rgba(0,0,0,.85)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(120% 55% at 50% -6%,#1a2c4a 0,rgba(26,44,74,0) 62%),var(--bg);background-attachment:fixed;color:var(--text);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;font-size:15px;line-height:1.5;letter-spacing:-.01em;min-height:100vh}
+.wrap{width:100%;max-width:560px;margin:0 auto;padding:0 16px 40px}
+.top{display:flex;justify-content:center;padding:26px 0 0}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.brand img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid rgba(247,183,51,.55);background:var(--surface)}
+.brand b{display:block;font-size:17px;font-weight:800;letter-spacing:-.03em;line-height:1.2}
+.brand small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.crumb{margin:18px 2px 10px;font-size:12px;color:var(--muted-2);font-weight:600}
+.crumb a{color:var(--muted);text-decoration:none}
+.crumb a:hover{color:var(--gold)}
+.card{padding:16px;border-radius:var(--radius);border:1px solid var(--line);background:linear-gradient(175deg,var(--surface) 0%,#111c2e 100%);box-shadow:var(--shadow)}
+.hero{display:flex;gap:15px;align-items:flex-start}
+.thumb{position:relative;flex:0 0 auto;width:132px;height:132px;border-radius:16px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(150deg,#1e2f4c,#24395c);border:1px solid rgba(255,255,255,.07)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .emoji{font-size:44px;line-height:1}
+.thumb .code{position:absolute;left:0;right:0;bottom:0;padding:14px 0 5px;text-align:center;font-size:12px;font-weight:800;letter-spacing:.06em;color:#ffe0a0;background:linear-gradient(180deg,rgba(8,14,24,0),rgba(8,14,24,.86))}
+.info{min-width:0;flex:1 1 auto}
+.kicker{margin:0 0 5px;font-size:12px;font-weight:800;color:var(--gold);letter-spacing:.01em}
+.kicker .cat{margin-left:7px;padding-left:8px;border-left:1px solid var(--line);font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.01em}
+h1{margin:0;font-size:18px;line-height:1.36;font-weight:800;letter-spacing:-.02em;word-break:keep-all;color:#f2f6fd}
+.price{display:inline-block;margin:8px 0 0;padding:3px 10px;border-radius:999px;border:1px solid var(--line-gold);background:var(--gold-soft);font-size:12.5px;font-weight:800;color:#ffd98a}
+.summary{margin:14px 0 0;font-size:14px;line-height:1.62;color:#cfd9e8;word-break:keep-all}
+.cta{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 16px;border-radius:14px;font-size:14.5px;font-weight:800;letter-spacing:-.01em;text-decoration:none;transition:transform .16s ease,filter .16s ease}
+.btn:active{transform:scale(.985)}
+.btn-gold{color:#231a05;background:linear-gradient(160deg,#ffd25e,#f0a70c);box-shadow:0 8px 18px -10px rgba(247,183,51,.9)}
+.btn-gold:hover{filter:brightness(1.05)}
+.btn-ghost{color:#ffe0a0;border:1px solid var(--line-gold);background:rgba(247,183,51,.07)}
+.btn-ghost:hover{background:rgba(247,183,51,.14)}
+.note{margin:12px 0 0;font-size:11px;line-height:1.5;color:var(--muted-2);text-align:center;word-break:keep-all}
+.sec{margin-top:16px;padding:15px 16px;border-radius:var(--radius);border:1px solid var(--line);background:rgba(255,255,255,.025)}
+.sec h2{margin:0 0 9px;font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.01em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.chips li{padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.035);font-size:12px;color:#b9c6d9;font-weight:600}
+.pager{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.pager a{display:block;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:#e8eefa;text-decoration:none;font-size:13px;font-weight:700;word-break:keep-all}
+.pager a:hover{border-color:var(--line-gold)}
+.pager small{display:block;margin-bottom:2px;font-size:11px;color:var(--muted-2);font-weight:600}
+footer{margin-top:22px;text-align:center;font-size:11px;line-height:1.6;color:var(--muted-2);word-break:keep-all}
+footer p{margin:0}
+footer a{color:var(--muted);text-decoration:none}
+footer .home-link{display:inline-block;margin-bottom:10px;font-size:13px;font-weight:800;color:#ffd98a}
+@media (min-width:600px){.wrap{padding:0 20px 48px}.thumb{width:150px;height:150px}h1{font-size:19px}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.001ms !important}}
+""".strip()
+
+
+def render_detail(p: dict, prev_p: dict | None, next_p: dict | None) -> str:
+    code = code_of(p)
+    title = (p.get("title") or "").strip()
+    summary = (p.get("summary") or "").strip()
+    price = (p.get("price") or "").strip()
+    tags = [t for t in (p.get("tags") or []) if t]
+    url = (p.get("url") or "").strip()
+    canonical = f"{SITE}/p/{code}/"
+    og_image = abs_url(p["image"]) if p.get("image") else f"{SITE}/assets/img/og.png"
+    ptitle = page_title(p)
+    pdesc = meta_description(p)
+    keywords = ", ".join([f"꿀템공략 {code}", title] + tags)
+
+    if p.get("image"):
+        thumb = (
+            f'<img src="{esc(abs_url(p["image"]))}" alt="{esc(f"꿀템공략 {code} {title}")}" '
+            f'width="600" height="600" decoding="async">'
+        )
+    else:
+        thumb = f'<span class="emoji" aria-hidden="true">{esc(cat_emoji(p))}</span>'
+
+    if is_http(url):
+        cta = (
+            f'<a class="btn btn-gold" id="coupang" href="{esc(url)}" target="_blank" '
+            f'rel="sponsored noopener noreferrer">🛒 쿠팡에서 보기</a>'
+        )
+    else:
+        cta = '<span class="btn btn-gold" aria-disabled="true">쿠팡 링크 준비 중</span>'
+
+    price_html = f'<p class="price">가격대 {esc(price)}</p>' if price else ""
+
+    if tags:
+        chips = "".join(f"<li>#{esc(t)}</li>" for t in tags)
+        tags_html = (
+            '<section class="sec" aria-label="관련 키워드">'
+            "<h2>관련 키워드</h2>"
+            f'<ul class="chips">{chips}</ul>'
+            "</section>"
+        )
+    else:
+        tags_html = ""
+
+    pager_links = []
+    if prev_p:
+        pager_links.append(
+            f'<a href="{SITE}/p/{code_of(prev_p)}/"><small>← 이전 상품 {code_of(prev_p)}번</small>'
+            f"{esc(prev_p.get('title') or '')}</a>"
+        )
+    if next_p:
+        pager_links.append(
+            f'<a href="{SITE}/p/{code_of(next_p)}/"><small>다음 상품 {code_of(next_p)}번 →</small>'
+            f"{esc(next_p.get('title') or '')}</a>"
+        )
+    pager_html = f'<nav class="pager" aria-label="이전·다음 상품">{"".join(pager_links)}</nav>' if pager_links else ""
+
+    brand = {
+        "instagram": "https://www.instagram.com/honeytem_target/",
+        "threads": "https://www.threads.com/@honeytem_target",
+        "tiktok": "https://www.tiktok.com/@honeytem_target",
+    }
+
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "꿀템공략", "item": f"{SITE}/"},
+            {"@type": "ListItem", "position": 2, "name": f"꿀템공략 {code}", "item": canonical},
+        ],
+    }
+    ld_json = json.dumps(ld, ensure_ascii=False, indent=2).replace("</", "<\\/")
+
+    # 채널별 쿠팡 링크 분기용 (app.js의 channelFromUrl과 같은 규칙)
+    channels = {k: v for k, v in (p.get("channels") or {}).items() if is_http(v)}
+    ch_json = json.dumps(channels, ensure_ascii=False).replace("</", "<\\/")
+
+    return f"""<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="generator" content="{GENERATOR}">
+<title>{esc(ptitle)}</title>
+<meta name="description" content="{esc(pdesc)}">
+<meta name="keywords" content="{esc(keywords)}">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0b1424">
+<link rel="canonical" href="{esc(canonical)}">
+<meta property="og:type" content="product">
+<meta property="og:site_name" content="꿀템공략">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="{esc(ptitle)}">
+<meta property="og:description" content="{esc(pdesc)}">
+<meta property="og:url" content="{esc(canonical)}">
+<meta property="og:image" content="{esc(og_image)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(ptitle)}">
+<meta name="twitter:description" content="{esc(pdesc)}">
+<meta name="twitter:image" content="{esc(og_image)}">
+<link rel="icon" href="{SITE}/assets/img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="{SITE}/assets/img/apple-touch-icon.png">
+<style>
+{DETAIL_CSS}
+</style>
+
+<!-- 유입·클릭 추적 (GoatCounter) — 메인 페이지와 같은 방식, 쿠키 없음 -->
+<script>
+  (function () {{
+    var p = new URLSearchParams(location.search);
+    var src = (p.get('ref') || p.get('src') || p.get('source') || p.get('utm_source') || '').trim().toLowerCase();
+    window.goatcounter = window.goatcounter || {{}};
+    window.goatcounter.path = function () {{ return location.pathname || '/'; }};
+    if (src) window.goatcounter.referrer = function () {{ return src; }};
+  }})();
+</script>
+<script data-goatcounter="https://honeytem.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script type="application/ld+json">
+{ld_json}
+</script>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="top">
+    <a class="brand" href="{SITE}/" aria-label="꿀템공략 홈">
+      <img src="{SITE}/assets/img/profile.png" width="44" height="44" alt="꿀템공략 프로필 이미지">
+      <span><b>꿀템공략</b><small>@honeytem_target</small></span>
+    </a>
+  </header>
+
+  <nav class="crumb" aria-label="현재 위치">
+    <a href="{SITE}/">홈</a> › <span>꿀템공략 {esc(code)}</span>
+  </nav>
+
+  <article class="card">
+    <div class="hero">
+      <div class="thumb">
+        {thumb}
+        <span class="code">{esc(code)}</span>
+      </div>
+      <div class="info">
+        <p class="kicker">꿀템공략 {esc(code)}<span class="cat">{esc(cat_label(p))}</span></p>
+        <h1>{esc(title)}</h1>
+        {price_html}
+      </div>
+    </div>
+    <p class="summary">{esc(summary)}</p>
+    <div class="cta">
+      {cta}
+      <a class="btn btn-ghost" id="home-search" href="{SITE}/?q={esc(code)}">꿀템공략 메인에서 {esc(code)}번 검색 →</a>
+    </div>
+    <p class="note">가격·재고·배송은 쿠팡에서 확인해 주세요. 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+  </article>
+
+  {tags_html}
+
+  {pager_html}
+
+  <footer>
+    <a class="home-link" href="{SITE}/">꿀템공략 전체 상품 보기 →</a>
+    <p>채널: <a href="{brand['instagram']}" rel="noopener noreferrer">인스타그램 @honeytem_target</a> · <a href="{brand['threads']}" rel="noopener noreferrer">스레드 @honeytem_target</a> · <a href="{brand['tiktok']}" rel="noopener noreferrer">틱톡 @honeytem_target</a></p>
+    <p>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+  </footer>
+
+</main>
+<script>
+(function () {{
+  'use strict';
+  var code = {json.dumps(code)};
+  var title = {json.dumps(title, ensure_ascii=False).replace("</", "<\\/")};
+  var channels = {ch_json};
+  var alias = {{ instagram: 'instagram', insta: 'instagram', ig: 'instagram', threads: 'threads', thread: 'threads', th: 'threads', tiktok: 'tiktok', 'tik-tok': 'tiktok', tt: 'tiktok' }};
+  var params = new URLSearchParams(location.search);
+  var src = (params.get('utm_source') || params.get('ref') || params.get('src') || params.get('source') || '').trim().toLowerCase();
+  var ch = alias[src] || '';
+
+  // SNS 링크의 유입 꼬리표(?utm_source= 등)가 있으면 그 채널의 쿠팡 링크로 보낸다 (메인 페이지 app.js와 같은 규칙)
+  var coupang = document.getElementById('coupang');
+  if (coupang) {{
+    if (ch && typeof channels[ch] === 'string' && /^https?:\\/\\//i.test(channels[ch])) coupang.setAttribute('href', channels[ch]);
+    coupang.addEventListener('click', function () {{
+      var g = window.goatcounter;
+      if (g && typeof g.count === 'function') {{
+        try {{ g.count({{ path: 'click-' + code, title: '상품클릭 ' + code + (ch ? ' [' + ch + ']' : '') + ' ' + title, event: true }}); }} catch (e) {{}}
+      }}
+    }});
+  }}
+
+  // 메인으로 돌아갈 때도 유입 꼬리표를 유지한다
+  var home = document.getElementById('home-search');
+  if (home) {{
+    var keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'ref', 'src', 'source'];
+    var extra = [];
+    keys.forEach(function (k) {{ var v = params.get(k); if (v) extra.push(k + '=' + encodeURIComponent(v)); }});
+    if (extra.length) home.setAttribute('href', home.getAttribute('href') + '&' + extra.join('&'));
+  }}
+}})();
+</script>
+</body>
+</html>
+"""
+
+
+# ──────────────────────────────────────────────────────────────
+# 메인 페이지 <noscript> 전체 상품 목록
+# ──────────────────────────────────────────────────────────────
+def render_noscript(products: list[dict]) -> str:
+    codes = [code_of(p) for p in products]
+    scope = f"{codes[0]}~{codes[-1]}번" if codes else ""
+    lines = [
+        "  <noscript>",
+        '    <section class="nojs-seo" aria-label="꿀템공략 전체 상품 목록">',
+        f"      <h2>꿀템공략 전체 상품 목록 ({len(products)}개 · {esc(scope)})</h2>",
+        "      <p>인스타그램·스레드·틱톡 <b>@honeytem_target</b> 꿀템공략에서 소개하는 1~3만 원대 가성비 IT·생활꿀템입니다. "
+        "상품 번호(예: 꿀템공략 017)를 누르면 상세 안내 페이지로 이동합니다.</p>",
+        '      <ul class="nojs-list">',
+    ]
+    for p in products:
+        code = code_of(p)
+        title = (p.get("title") or "").strip()
+        summary = (p.get("summary") or "").strip()
+        price = (p.get("price") or "").strip()
+        meta = f' <span class="nojs-meta">{esc(cat_label(p))}' + (f" · {esc(price)}" if price else "") + "</span>"
+        line = (
+            f'        <li><a href="{SITE}/p/{code}/">꿀템공략 {code} · {esc(title)}</a>{meta}'
+            + (f"<br>{esc(summary)}" if summary else "")
+            + "</li>"
+        )
+        lines.append(line)
+    lines += [
+        "      </ul>",
+        '      <p>채널: <a href="https://www.instagram.com/honeytem_target/">인스타그램 @honeytem_target</a> · '
+        '<a href="https://www.threads.com/@honeytem_target">스레드 @honeytem_target</a> · '
+        '<a href="https://www.tiktok.com/@honeytem_target">틱톡 @honeytem_target</a></p>',
+        "    </section>",
+        "  </noscript>",
+    ]
+    return "\n".join(lines)
+
+
+def replace_noscript(index_html: str, block: str) -> str:
+    if not MARK_RE.search(index_html):
+        raise SystemExit(
+            "index.html에서 <!-- SEO:LIST:START --> ~ <!-- SEO:LIST:END --> 마커를 찾지 못했습니다."
+        )
+    replacement = (
+        "<!-- SEO:LIST:START (scripts/build_seo.py 자동 생성 — 손으로 고치지 말 것) -->\n"
+        f"{block}\n"
+        "  <!-- SEO:LIST:END -->"
+    )
+    return MARK_RE.sub(lambda _m: replacement, index_html, count=1)
+
+
+# ──────────────────────────────────────────────────────────────
+# sitemap.xml / robots.txt
+# ──────────────────────────────────────────────────────────────
+def render_sitemap(products: list[dict], updated: str) -> str:
+    lastmod = f"\n    <lastmod>{esc(updated)}</lastmod>" if updated else ""
+    rows = [
+        "  <url>",
+        f"    <loc>{SITE}/</loc>{lastmod}",
+        "    <changefreq>daily</changefreq>",
+        "    <priority>1.0</priority>",
+        "  </url>",
+    ]
+    for p in products:
+        code = code_of(p)
+        rows += [
+            "  <url>",
+            f"    <loc>{SITE}/p/{code}/</loc>{lastmod}",
+            "    <changefreq>weekly</changefreq>",
+            "    <priority>0.8</priority>",
+            "  </url>",
+        ]
+    body = "\n".join(rows)
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{body}\n"
+        "</urlset>\n"
+    )
+
+
+def render_robots() -> str:
+    return (
+        "User-agent: *\n"
+        "Allow: /\n"
+        "\n"
+        f"Sitemap: {SITE}/sitemap.xml\n"
+    )
+
+
+# ──────────────────────────────────────────────────────────────
+# 빌드
+# ──────────────────────────────────────────────────────────────
+def build_outputs(root: Path) -> tuple[dict[str, str], list[dict]]:
+    data, products = load_products(root)
+    updated = str(data.get("updated") or "").strip()
+
+    outputs: dict[str, str] = {}
+    for i, p in enumerate(products):
+        prev_p = products[i - 1] if i > 0 else None
+        next_p = products[i + 1] if i + 1 < len(products) else None
+        outputs[f"p/{code_of(p)}/index.html"] = render_detail(p, prev_p, next_p)
+
+    outputs["sitemap.xml"] = render_sitemap(products, updated)
+    outputs["robots.txt"] = render_robots()
+
+    idx_path = root / "index.html"
+    index_html = idx_path.read_text(encoding="utf-8")
+    outputs["index.html"] = replace_noscript(index_html, render_noscript(products))
+    return outputs, products
+
+
+def stale_page_dirs(root: Path, active_codes: set[str]) -> list[Path]:
+    """활성 상품에서 빠진(=hidden·삭제된) 예전 생성 페이지 폴더. 우리가 만든 페이지만 지운다."""
+    pdir = root / "p"
+    stale: list[Path] = []
+    if not pdir.is_dir():
+        return stale
+    for d in sorted(pdir.iterdir()):
+        if not d.is_dir() or d.name in active_codes:
+            continue
+        idx = d / "index.html"
+        if idx.is_file():
+            text = idx.read_text(encoding="utf-8", errors="ignore")
+            if f'name="generator" content="{GENERATOR}"' in text:
+                stale.append(d)
+    return stale
+
+
+def main(argv: list[str]) -> int:
+    check = "--check" in argv
+    root = Path(__file__).resolve().parent.parent
+    outputs, products = build_outputs(root)
+    active_codes = {code_of(p) for p in products}
+    stale = stale_page_dirs(root, active_codes)
+
+    if check:
+        changed = []
+        for rel, text in outputs.items():
+            fp = root / rel
+            if not fp.is_file() or fp.read_text(encoding="utf-8") != text:
+                changed.append(rel)
+        changed += [str(d.relative_to(root)) for d in stale]
+        if changed:
+            print("갱신이 필요한 파일:\n" + "\n".join(" - " + c for c in changed))
+            return 1
+        print(f"최신 상태입니다. (상품 페이지 {len(products)}개)")
+        return 0
+
+    for rel, text in outputs.items():
+        fp = root / rel
+        fp.parent.mkdir(parents=True, exist_ok=True)
+        fp.write_text(text, encoding="utf-8", newline="\n")
+    for d in stale:
+        shutil.rmtree(d)
+
+    print(
+        f"완료: 상품 페이지 {len(products)}개 (p/001 ~ p/{code_of(products[-1])}) · "
+        "sitemap.xml · robots.txt · index.html noscript 목록"
+    )
+    if stale:
+        print("정리한 예전 페이지: " + ", ".join(str(d.relative_to(root)) for d in stale))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -37,7 +37,8 @@ GitHub Pages로 배포되며 주소는 **https://honeytem.github.io/** 입니다
 2. `code`는 `002`, `003`처럼 이어서 붙이고, 그 카테고리의 첫 상품이면 카테고리 칩이 자동으로 다시 나타납니다.
 3. 잠시 화면에서 빼두고 싶은 상품은 항목을 지우지 않고 `"hidden": true`를 붙이면 됩니다. (개수·카테고리에 잡히지 않고 표시되지 않음)
 4. `"updated": "2026-12-01"` 날짜를 갱신합니다.
-5. `git add -A && git commit -m "상품 추가" && git push` (main 브랜치 → GitHub Pages 자동 배포)
+5. `python3 scripts/build_seo.py`로 검색용 정적 페이지·사이트맵을 다시 만듭니다.
+6. `git add -A && git commit -m "상품 추가" && git push` (main 브랜치 → GitHub Pages 자동 배포)
 
 `url`이 빈 상품은 클릭하면 "링크 준비 중" 안내만 뜨고, 외부로 나가지 않습니다.
 
@@ -84,14 +85,38 @@ GitHub Pages로 배포되며 주소는 **https://honeytem.github.io/** 입니다
 - **프로필 링크는 채널마다 다르게** 둡니다. 세 채널의 프로필 링크가 같으면 프로필로 들어온 방문은 어느 채널인지 알 수 없습니다
   (2026-12-16 002번 구매가 이 경우였습니다). 각 채널 프로필의 링크 칸에 위 표의 해당 줄을 넣어 두세요.
 
+## 검색 노출 (SEO) — 상품별 정적 페이지
+
+검색 로봇(네이버 Yeti 등)이 자바스크립트 없이도 `꿀템공략 017` 같은 번호·상품명·설명을 읽을 수 있도록 정적 파일을 둡니다. 모두 `data/products.json`에서 자동 생성됩니다.
+
+- `p/{번호}/index.html` — 상품별 정적 상세 페이지 (제목 `꿀템공략 017 - 상품명 | 꿀템공략`, 설명·OG·canonical, 쿠팡 링크·메인 `?q=017` 링크)
+- `sitemap.xml` — 메인 `/` + 모든 `p/{번호}/` URL
+- `robots.txt` — `Allow: /` + `Sitemap: https://honeytem.github.io/sitemap.xml`
+- `index.html`의 `<noscript>` 안(`<!-- SEO:LIST:START -->` ~ `<!-- SEO:LIST:END -->`) — 전체 상품 목록 요약. JS가 켜진 브라우저에서는 보이지 않고 기존 검색·UTM 분기·GoatCounter 추적에 영향이 없습니다.
+
+**상품을 추가·수정한 뒤에는** 저장소 루트에서 아래를 실행하고 결과(`p/`, `sitemap.xml`, `robots.txt`, `index.html`)를 `data/products.json`과 함께 커밋·푸시합니다.
+
+```bash
+python3 scripts/build_seo.py          # 정적 페이지·사이트맵·noscript 목록 다시 생성
+python3 scripts/build_seo.py --check  # 갱신이 필요한 파일만 확인 (최신이면 종료코드 0)
+```
+
+- `hidden: true`로 뺀·삭제한 상품의 `p/{번호}/` 폴더는 스크립트가 정리합니다(이 스크립트가 만든 페이지에 한함).
+- 상품 페이지 주소는 `https://honeytem.github.io/p/017/` 이고, 메인의 `https://honeytem.github.io/?q=017`도 그대로 동작합니다.
+- **네이버 검색 노출**은 [네이버 서치어드바이저](https://searchadvisor.naver.com)에 `https://honeytem.github.io`를 등록하고 `sitemap.xml`을 제출해야 시작됩니다. 소유확인용 HTML 파일(`naver*.html`)을 사이트 루트에 올리거나, `<meta name="naver-site-verification" content="...">` 메타태그를 `index.html` `<head>`에 넣는 방식입니다.
+
 ## 구성
 
 ```
-index.html            페이지 마크업 (헤더·검색·목록·하단 고지)
+index.html            페이지 마크업 (헤더·검색·목록·하단 고지, 검색 로봇용 noscript 목록)
 assets/css/style.css  디자인 (딥네이비 + 허니골드, 모바일 우선)
 assets/js/app.js      검색·필터·렌더 로직
 data/products.json    상품 데이터 (여기만 수정)
 assets/img/           프로필·파비콘·공유 썸네일
+p/{번호}/index.html   상품별 검색용 정적 페이지 (scripts/build_seo.py가 생성)
+sitemap.xml           사이트맵 (scripts/build_seo.py가 생성)
+robots.txt            검색 로봇 안내 (scripts/build_seo.py가 생성)
+scripts/build_seo.py  정적 페이지·사이트맵 생성 스크립트
 ```
 
 ## 배포 상태
