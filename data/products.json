@@ -6,7 +6,7 @@
     "instagram": "https://www.instagram.com/honeytem_target/",
     "threads": "https://www.threads.com/@honeytem_target"
   },
-  "updated": "2026-12-20",
+  "updated": "2026-12-22",
   "products": [
     {
       "code": "001",
@@ -517,6 +517,39 @@
         "가성비주방템"
       ],
       "emoji": "🚰"
+    },
+    {
+      "code": "018",
+      "title": "엘투리버스 한컵다짐 무선 다용도 미니 전동 다지기 350ml (강화유리용기, LRWC-350)",
+      "category": "kitchen",
+      "summary": "통마늘·양파를 넣고 버튼 한 번만 누르면 6중날이 순식간에 다져 주는 무선 미니 전동 다지기. 냄새가 배지 않는 강화유리 용기에 350ml라 찌개·나물 한 끼 양을 그때그때 다져요. USB 충전식이라 선 없이 꺼내 쓰고, 본체만 분리해 물로 씻어요.",
+      "price": "1만 원대",
+      "image": "assets/img/018.jpg",
+      "url": "https://link.coupang.com/a/jF92U3RZKK",
+      "channels": {
+        "instagram": "https://link.coupang.com/a/jF93OIJhxk",
+        "threads": "https://link.coupang.com/a/jF94GpnpBY",
+        "tiktok": "https://link.coupang.com/a/jF95xdV2VU"
+      },
+      "tags": [
+        "전동다지기",
+        "마늘다지기",
+        "미니다지기",
+        "무선다지기",
+        "강화유리",
+        "다지기",
+        "마늘",
+        "양념",
+        "요리준비",
+        "야채다지기",
+        "고기다지기",
+        "6중날",
+        "엘투리버스",
+        "한컵다짐",
+        "주방용품",
+        "가성비주방템"
+      ],
+      "emoji": "🧄"
     }
   ]
 }
