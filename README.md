@@ -28,9 +28,18 @@ GitHub Pages로 배포되며 주소는 **https://honeytem.github.io/** 입니다
     "tiktok": "https://link.coupang.com/a/ttxxxxx"
   },
   "tags": ["검색어", "키워드"],
-  "emoji": "🔌"               // 이미지 없을 때 카드에 쓸 아이콘 (선택)
+  "emoji": "🔌",              // 이미지 없을 때 카드에 쓸 아이콘 (선택)
+  "priceValue": 15900,       // 확인된 가격(원, 숫자) — Product/Offer 구조화 데이터의 price (선택이지만 모든 상품에 넣기)
+  "faq": [                    // 상품별 실무 FAQ 2~3문 — 본문 FAQ 섹션과 FAQPage JSON-LD로 그대로 출력 (선택)
+    { "q": "용량은 얼마인가요?", "a": "350ml입니다." }
+  ]
 }
 ```
+
+최상위 `data.popular`에는 첫 화면 추천 카드의 **인기 상품 2개** 코드를 넣습니다(현재 `["017", "012"]`).
+첫 화면 추천 카드의 큰 카드는 **코드가 가장 큰 상품(최신 상품)** 이 자동으로 들어가므로, 새 상품을 추가해 `build_seo.py`를 돌리면 자동으로 새 상품이 메인 카드가 됩니다.
+`priceValue`·`faq`가 없는 상품도 페이지는 만들어지지만 해당 구조화 데이터 항목만 빠집니다.
+
 
 ### 상품을 추가할 때
 1. `products` 배열에 새 항목을 추가합니다. 예시(`sample`) 상품은 모두 지웠고 지금은 `001` 카누들 셰이프 이스케이프 한 개만 있습니다.
@@ -89,15 +98,23 @@ GitHub Pages로 배포되며 주소는 **https://honeytem.github.io/** 입니다
 
 검색 로봇(네이버 Yeti 등)이 자바스크립트 없이도 `꿀템공략 017` 같은 번호·상품명·설명을 읽을 수 있도록 정적 파일을 둡니다. 모두 `data/products.json`에서 자동 생성됩니다.
 
-- `p/{번호}/index.html` — 상품별 정적 상세 페이지 (제목 `꿀템공략 017 - 상품명 | 꿀템공략`, 설명·OG·canonical, 쿠팡 링크·메인 `?q=017` 링크)
+- `p/{번호}/index.html` — 상품별 정적 상세 페이지 (제목 `꿀템공략 017 - 상품명 | 꿀템공략`, 설명·OG·canonical, 쿠팡 링크·메인 `?q=017` 링크, 본문 FAQ 섹션)
 - `sitemap.xml` — 메인 `/` + 모든 `p/{번호}/` URL
 - `robots.txt` — `Allow: /` + `Sitemap: https://honeytem.github.io/sitemap.xml`
+- `llms.txt` — AI 챗봇·검색용 사이트 요약(사이트 정보 + 001~018 상품 코드·이름·카테고리·가격대·요약·상세/쿠팡 링크, https://llmstxt.org 형식)
+- `index.html`의 `<!-- SEO:QUICK:START -->` ~ `<!-- SEO:QUICK:END -->` — 첫 화면 추천 카드(최신 상품 1개 + 인기 상품 2개, 카드 전체가 쿠팡 단축 링크로 가는 앵커). JS가 채널 꼬리표(`?ref=instagram` 등)에 맞게 링크를 바꿉니다.
+- `index.html`의 `<head>` `<!-- SEO:MAINLD:START -->` ~ `<!-- SEO:MAINLD:END -->` — 메인 JSON-LD(`WebSite` + `Organization`(sameAs 인스타·스레드·틱톡) + `ItemList` 17개)
 - `index.html`의 `<noscript>` 안(`<!-- SEO:LIST:START -->` ~ `<!-- SEO:LIST:END -->`) — 전체 상품 목록 요약. JS가 켜진 브라우저에서는 보이지 않고 기존 검색·UTM 분기·GoatCounter 추적에 영향이 없습니다.
+
+**구조화 데이터(GEO)**
+- 상세 페이지: `BreadcrumbList` + `Product`(name·sku·category·description·image·url + `offers`: `url`=쿠팡 단축 URL, `price`=priceValue, `priceCurrency`=KRW) + `FAQPage`(상품별 faq 3문, 본문 FAQ와 같은 내용)
+- 메인 페이지: `WebSite` + `Organization`(sameAs 3채널) + `ItemList`(전체 상품)
+- 확인된 데이터만 씁니다. 평점·리뷰 수(`aggregateRating`)나 없는 스펙은 지어내지 않습니다.
 
 **상품을 추가·수정한 뒤에는** 저장소 루트에서 아래를 실행하고 결과(`p/`, `sitemap.xml`, `robots.txt`, `index.html`)를 `data/products.json`과 함께 커밋·푸시합니다.
 
 ```bash
-python3 scripts/build_seo.py          # 정적 페이지·사이트맵·noscript 목록 다시 생성
+python3 scripts/build_seo.py          # 정적 페이지·사이트맵·llms.txt·noscript 목록·추천 카드·JSON-LD 다시 생성
 python3 scripts/build_seo.py --check  # 갱신이 필요한 파일만 확인 (최신이면 종료코드 0)
 ```
 
@@ -108,15 +125,16 @@ python3 scripts/build_seo.py --check  # 갱신이 필요한 파일만 확인 (�
 ## 구성
 
 ```
-index.html            페이지 마크업 (헤더·검색·목록·하단 고지, 검색 로봇용 noscript 목록)
+index.html            페이지 마크업 (헤더·첫 화면 추천 카드·검색·목록·하단 고지, SEO 마커)
 assets/css/style.css  디자인 (딥네이비 + 허니골드, 모바일 우선)
-assets/js/app.js      검색·필터·렌더 로직
-data/products.json    상품 데이터 (여기만 수정)
+assets/js/app.js      검색·필터·렌더 로직, 추천 카드 채널 링크 분기
 assets/img/           프로필·파비콘·공유 썸네일
+data/products.json    상품 데이터 (여기만 수정)
 p/{번호}/index.html   상품별 검색용 정적 페이지 (scripts/build_seo.py가 생성)
 sitemap.xml           사이트맵 (scripts/build_seo.py가 생성)
 robots.txt            검색 로봇 안내 (scripts/build_seo.py가 생성)
-scripts/build_seo.py  정적 페이지·사이트맵 생성 스크립트
+llms.txt              AI 챗봇·검색용 사이트 요약 (scripts/build_seo.py가 생성)
+scripts/build_seo.py  정적 페이지·사이트맵·llms.txt 생성 스크립트
 ```
 
 ## 배포 상태

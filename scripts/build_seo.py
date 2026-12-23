@@ -42,6 +42,17 @@ CATEGORIES = {
 MARK_START = "<!-- SEO:LIST:START"
 MARK_END = "<!-- SEO:LIST:END -->"
 MARK_RE = re.compile(r"<!-- SEO:LIST:START.*?-->.*?<!-- SEO:LIST:END -->", re.S)
+MARK_QUICK_RE = re.compile(r"<!-- SEO:QUICK:START.*?-->.*?<!-- SEO:QUICK:END -->", re.S)
+MARK_MAINLD_RE = re.compile(r"<!-- SEO:MAINLD:START.*?-->.*?<!-- SEO:MAINLD:END -->", re.S)
+
+# 채널 계정 (Organization.sameAs·llms.txt·상세 푸터에서 함께 쓴다)
+BRAND = {
+    "name": "꿀템공략",
+    "handle": "@honeytem_target",
+    "instagram": "https://www.instagram.com/honeytem_target/",
+    "threads": "https://www.threads.com/@honeytem_target",
+    "tiktok": "https://www.tiktok.com/@honeytem_target",
+}
 
 
 # ──────────────────────────────────────────────────────────────
@@ -97,6 +108,49 @@ def meta_description(p: dict) -> str:
     return text
 
 
+def price_value(p: dict):
+    """products.json의 확인 가격(원). 숫자가 아니거나 없으면 None."""
+    v = p.get("priceValue")
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, (int, float)):
+        return int(v) if v > 0 else None
+    if isinstance(v, str) and v.strip().isdigit():
+        n = int(v.strip())
+        return n if n > 0 else None
+    return None
+
+
+def faq_items(p: dict) -> list[dict]:
+    """상품별 FAQ [{q, a}] — 빈 항목은 버린다."""
+    items: list[dict] = []
+    for it in p.get("faq") or []:
+        if not isinstance(it, dict):
+            continue
+        q = (it.get("q") or "").strip()
+        a = (it.get("a") or "").strip()
+        if q and a:
+            items.append({"q": q, "a": a})
+    return items
+
+
+def code_ranges(codes: list[str]) -> str:
+    """['001','002','004'] -> '001~002, 004'"""
+    if not codes:
+        return ""
+    nums = sorted(int(c) for c in codes)
+    parts: list[str] = []
+    start = prev = nums[0]
+    for n in nums[1:] + [None]:
+        if n is not None and n == prev + 1:
+            prev = n
+            continue
+        parts.append(f"{start:03d}" if start == prev else f"{start:03d}~{prev:03d}")
+        if n is not None:
+            start = prev = n
+    return ", ".join(parts)
+
+
 def load_products(root: Path) -> tuple[dict, list[dict]]:
     data = json.loads((root / "data" / "products.json").read_text(encoding="utf-8"))
     products = [p for p in data.get("products", []) if not p.get("hidden")]
@@ -145,6 +199,12 @@ h1{margin:0;font-size:18px;line-height:1.36;font-weight:800;letter-spacing:-.02e
 .sec h2{margin:0 0 9px;font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.01em}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
 .chips li{padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.035);font-size:12px;color:#b9c6d9;font-weight:600}
+.faq-list{margin:0;display:flex;flex-direction:column;gap:11px}
+.faq-item{margin:0}
+.faq-item dt{font-size:13.5px;font-weight:800;line-height:1.45;color:#eaf1fc;word-break:keep-all}
+.faq-item dt::before{content:"Q. ";color:var(--gold)}
+.faq-item dd{margin:4px 0 0;font-size:13px;line-height:1.62;color:#b9c6d9;word-break:keep-all}
+.faq-item dd::before{content:"A. ";color:var(--muted);font-weight:700}
 .pager{display:flex;flex-direction:column;gap:8px;margin-top:16px}
 .pager a{display:block;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:#e8eefa;text-decoration:none;font-size:13px;font-weight:700;word-break:keep-all}
 .pager a:hover{border-color:var(--line-gold)}
@@ -213,21 +273,76 @@ def render_detail(p: dict, prev_p: dict | None, next_p: dict | None) -> str:
         )
     pager_html = f'<nav class="pager" aria-label="이전·다음 상품">{"".join(pager_links)}</nav>' if pager_links else ""
 
-    brand = {
-        "instagram": "https://www.instagram.com/honeytem_target/",
-        "threads": "https://www.threads.com/@honeytem_target",
-        "tiktok": "https://www.tiktok.com/@honeytem_target",
-    }
+    brand = BRAND
 
-    ld = {
+    # 상품별 FAQ (본문에 보이는 Q&A와 FAQPage 구조화 데이터가 같은 내용)
+    faq = faq_items(p)
+    if faq:
+        faq_rows = "".join(
+            f'<div class="faq-item"><dt>{esc(it["q"])}</dt><dd>{esc(it["a"])}</dd></div>'
+            for it in faq
+        )
+        faq_html = (
+            '<section class="sec" aria-label="자주 묻는 질문">'
+            "<h2>자주 묻는 질문</h2>"
+            f'<dl class="faq-list">{faq_rows}</dl>'
+            "</section>"
+        )
+    else:
+        faq_html = ""
+
+    # 구조화 데이터: BreadcrumbList + Product(+Offer) + FAQPage
+    ld_blocks: list[dict] = [
+        {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "꿀템공략", "item": f"{SITE}/"},
+                {"@type": "ListItem", "position": 2, "name": f"꿀템공략 {code}", "item": canonical},
+            ],
+        }
+    ]
+    product_ld: dict = {
         "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "꿀템공략", "item": f"{SITE}/"},
-            {"@type": "ListItem", "position": 2, "name": f"꿀템공략 {code}", "item": canonical},
-        ],
+        "@type": "Product",
+        "name": title,
+        "sku": code,
+        "category": cat_label(p),
+        "description": summary,
+        "url": canonical,
     }
-    ld_json = json.dumps(ld, ensure_ascii=False, indent=2).replace("</", "<\\/")
+    if p.get("image"):
+        product_ld["image"] = abs_url(p["image"])
+    pv = price_value(p)
+    if is_http(url) and pv:
+        product_ld["offers"] = {
+            "@type": "Offer",
+            "url": url,
+            "price": pv,
+            "priceCurrency": "KRW",
+        }
+    ld_blocks.append(product_ld)
+    if faq:
+        ld_blocks.append(
+            {
+                "@context": "https://schema.org",
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": it["q"],
+                        "acceptedAnswer": {"@type": "Answer", "text": it["a"]},
+                    }
+                    for it in faq
+                ],
+            }
+        )
+    ld_json = "\n".join(
+        '<script type="application/ld+json">\n'
+        + json.dumps(block, ensure_ascii=False, indent=2).replace("</", "<\\/")
+        + "\n</script>"
+        for block in ld_blocks
+    )
 
     # 채널별 쿠팡 링크 분기용 (app.js의 channelFromUrl과 같은 규칙)
     channels = {k: v for k, v in (p.get("channels") or {}).items() if is_http(v)}
@@ -273,9 +388,7 @@ def render_detail(p: dict, prev_p: dict | None, next_p: dict | None) -> str:
   }})();
 </script>
 <script data-goatcounter="https://honeytem.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script type="application/ld+json">
 {ld_json}
-</script>
 </head>
 <body>
 <main class="wrap">
@@ -310,6 +423,8 @@ def render_detail(p: dict, prev_p: dict | None, next_p: dict | None) -> str:
     </div>
     <p class="note">가격·재고·배송은 쿠팡에서 확인해 주세요. 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
   </article>
+
+  {faq_html}
 
   {tags_html}
 
@@ -365,13 +480,14 @@ def render_detail(p: dict, prev_p: dict | None, next_p: dict | None) -> str:
 # ──────────────────────────────────────────────────────────────
 def render_noscript(products: list[dict]) -> str:
     codes = [code_of(p) for p in products]
-    scope = f"{codes[0]}~{codes[-1]}번" if codes else ""
+    scope = code_ranges(codes)
+    sample = codes[-1] if codes else "017"
     lines = [
         "  <noscript>",
         '    <section class="nojs-seo" aria-label="꿀템공략 전체 상품 목록">',
-        f"      <h2>꿀템공략 전체 상품 목록 ({len(products)}개 · {esc(scope)})</h2>",
-        "      <p>인스타그램·스레드·틱톡 <b>@honeytem_target</b> 꿀템공략에서 소개하는 1~3만 원대 가성비 IT·생활꿀템입니다. "
-        "상품 번호(예: 꿀템공략 017)를 누르면 상세 안내 페이지로 이동합니다.</p>",
+        f"      <h2>꿀템공략 전체 상품 목록 ({len(products)}개 · {esc(scope)}번)</h2>",
+        "      <p>인스타그램·스레드·틱톡 <b>@honeytem_target</b> 꿀템공략에서 소개하는 1~5만 원대 가성비 IT·생활꿀템입니다. "
+        f"상품 번호(예: 꿀템공략 {esc(sample)})를 누르면 상세 안내 페이지로 이동합니다.</p>",
         '      <ul class="nojs-list">',
     ]
     for p in products:
@@ -408,6 +524,220 @@ def replace_noscript(index_html: str, block: str) -> str:
         "  <!-- SEO:LIST:END -->"
     )
     return MARK_RE.sub(lambda _m: replacement, index_html, count=1)
+
+
+def replace_quick(index_html: str, block: str) -> str:
+    if not MARK_QUICK_RE.search(index_html):
+        raise SystemExit(
+            "index.html에서 <!-- SEO:QUICK:START --> ~ <!-- SEO:QUICK:END --> 마커를 찾지 못했습니다."
+        )
+    replacement = (
+        "<!-- SEO:QUICK:START (scripts/build_seo.py 자동 생성 — 손으로 고치지 말 것) -->\n"
+        f"{block}\n"
+        "  <!-- SEO:QUICK:END -->"
+    )
+    return MARK_QUICK_RE.sub(lambda _m: replacement, index_html, count=1)
+
+
+def replace_mainld(index_html: str, block: str) -> str:
+    if not MARK_MAINLD_RE.search(index_html):
+        raise SystemExit(
+            "index.html에서 <!-- SEO:MAINLD:START --> ~ <!-- SEO:MAINLD:END --> 마커를 찾지 못했습니다."
+        )
+    replacement = (
+        "<!-- SEO:MAINLD:START (scripts/build_seo.py 자동 생성 — 손으로 고치지 말 것) -->\n"
+        f"{block}\n"
+        "<!-- SEO:MAINLD:END -->"
+    )
+    return MARK_MAINLD_RE.sub(lambda _m: replacement, index_html, count=1)
+
+
+# ──────────────────────────────────────────────────────────────
+# 메인 첫 화면 추천 카드 (최신 상품 1개 + 인기 상품 2개, 완절 클릭 = 쿠팡)
+# ──────────────────────────────────────────────────────────────
+def render_quickpicks(products: list[dict], popular: list[str]) -> str:
+    """최신 상품(코드가 가장 큰 상품)과 인기 상품을 카드 전체가 쿠팡 링크로 가는 앵커로 만든다.
+    채널별 링크(?ref= 등) 분기는 app.js가 같은 data-code로 바꿔 준다."""
+    if not products:
+        return '<section class="quickpicks" id="quickpicks" hidden></section>'
+    by_code = {code_of(p): p for p in products}
+    main_p = products[-1]
+    side: list[dict] = []
+    for c in popular or []:
+        cc = str(c).strip().zfill(3)
+        if cc != code_of(main_p) and cc in by_code and by_code[cc] not in side:
+            side.append(by_code[cc])
+        if len(side) == 2:
+            break
+    for p in reversed(products[:-1]):
+        if len(side) >= 2:
+            break
+        if p not in side:
+            side.append(p)
+
+    def card(p: dict, mini: bool) -> str:
+        code = code_of(p)
+        url = (p.get("url") or "").strip()
+        name = short_title(p.get("title") or "")
+        price = (p.get("price") or "").strip()
+        cat = cat_label(p)
+        # 미니 카드는 좁아서 짧은 쪽(가격)만, 메인 카드는 카테고리+가격을 보여 준다
+        meta = ((price or cat) if mini else (cat + (f" · {price}" if price else ""))).strip()
+        has_url = is_http(url)
+        href = url if has_url else f"{SITE}/p/{code}/"
+        ext = ' target="_blank" rel="sponsored noopener noreferrer"' if has_url else ""
+        if p.get("image"):
+            img = (
+                f'<img src="{esc(p["image"])}" alt="{esc(f"꿀템공략 {code} {name}")}" '
+                f'loading="{"lazy" if mini else "eager"}" decoding="async">'
+            )
+        else:
+            img = f'<span class="qp-emoji" aria-hidden="true">{esc(cat_emoji(p))}</span>'
+        badge = (
+            '<span class="qp-badge qp-badge-hot">🔥 인기</span>'
+            if mini
+            else '<span class="qp-badge">✨ 최신 상품</span>'
+        )
+        cls = "qp qp-mini" if mini else "qp qp-main"
+        go_text = "쿠팡 →" if mini else "쿠팡에서 보기 →"
+        return (
+            f'    <a class="{cls}" href="{esc(href)}"{ext} data-code="{esc(code)}" '
+            f'aria-label="꿀템공략 {esc(code)} {esc(name)} — 쿠팡에서 보기">'
+            f'<span class="qp-thumb">{img}<span class="qp-code">{esc(code)}</span></span>'
+            '<span class="qp-body">'
+            f'{badge}'
+            f'<span class="qp-name">{esc(name)}</span>'
+            f'<span class="qp-meta">{esc(meta)}</span>'
+            f'<span class="qp-go">{go_text}</span>'
+            '</span>'
+            '</a>'
+        )
+
+    side_html = "\n".join(card(p, mini=True) for p in side)
+    return (
+        '<section class="quickpicks" id="quickpicks" aria-label="추천 상품 바로가기">\n'
+        '    <div class="qp-head"><h2>바로 쿠팡에서 보기</h2><span class="qp-sub">번호 검색 없이 한 번에</span></div>\n'
+        f'{card(main_p, mini=False)}\n'
+        '    <div class="qp-row">\n'
+        f'{side_html}\n'
+        '    </div>\n'
+        '  </section>'
+    )
+
+
+# ──────────────────────────────────────────────────────────────
+# 메인 페이지 JSON-LD (WebSite · Organization · ItemList)
+# ──────────────────────────────────────────────────────────────
+def render_main_ld(data: dict, products: list[dict]) -> str:
+    codes = [code_of(p) for p in products]
+    ranges = code_ranges(codes)
+    bio = ((data.get("brand") or {}).get("bio") or "1~5만 원대 가성비 IT·생활꿀템 큐레이션").strip()
+    items = [
+        {
+            "@type": "ListItem",
+            "position": i,
+            "url": f"{SITE}/p/{code_of(p)}/",
+            "name": f"꿀템공략 {code_of(p)} · {(p.get('title') or '').strip()}",
+        }
+        for i, p in enumerate(products, 1)
+    ]
+    graph = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebSite",
+                "@id": f"{SITE}/#website",
+                "url": f"{SITE}/",
+                "name": BRAND["name"],
+                "description": bio,
+                "inLanguage": "ko-KR",
+                "publisher": {"@id": f"{SITE}/#organization"},
+            },
+            {
+                "@type": "Organization",
+                "@id": f"{SITE}/#organization",
+                "name": BRAND["name"],
+                "url": f"{SITE}/",
+                "logo": {"@type": "ImageObject", "url": f"{SITE}/assets/img/profile.png"},
+                "sameAs": [BRAND["instagram"], BRAND["threads"], BRAND["tiktok"]],
+            },
+            {
+                "@type": "ItemList",
+                "@id": f"{SITE}/#itemlist",
+                "name": f"꿀템공략 상품 목록 ({ranges})",
+                "numberOfItems": len(items),
+                "itemListElement": items,
+            },
+        ],
+    }
+    return (
+        '<script type="application/ld+json">\n'
+        + json.dumps(graph, ensure_ascii=False, indent=2).replace("</", "<\\/")
+        + "\n</script>"
+    )
+
+
+# ──────────────────────────────────────────────────────────────
+# llms.txt (AI 챗봇·검색용 사이트 요약, https://llmstxt.org)
+# ──────────────────────────────────────────────────────────────
+def render_llms(data: dict, products: list[dict]) -> str:
+    codes = [code_of(p) for p in products]
+    ranges = code_ranges(codes)
+    bio = ((data.get("brand") or {}).get("bio") or "1~5만 원대 가성비 IT·생활꿀템 큐레이션").strip()
+    latest = products[-1] if products else None
+    lines: list[str] = [
+        "# 꿀템공략",
+        "",
+        f"> 꿀템공략({BRAND['handle']})은 인스타그램·스레드·틱톡에서 소개하는 {bio}입니다. "
+        "영상에서 본 제품번호(예: 꿀템공략 018)로 상품을 찾아 쿠팡 링크로 바로 연결합니다.",
+        "",
+        "## 사이트 정보",
+        "",
+        f"- 사이트: {SITE}/",
+        f"- 채널: 인스타그램 {BRAND['instagram']} · 스레드 {BRAND['threads']} · 틱톡 {BRAND['tiktok']}",
+        f"- 상품: {len(products)}개 (등록 번호 {ranges})",
+    ]
+    if latest:
+        lines.append(
+            f"- 최신 상품: {code_of(latest)} · {short_title(latest.get('title') or '')} — {SITE}/p/{code_of(latest)}/"
+        )
+    lines += [
+        "- 상품 상세 페이지: https://honeytem.github.io/p/{번호}/",
+        "- 번호로 바로 열기: https://honeytem.github.io/?q={번호}",
+        "- 가격·재고·배송은 쿠팡 상품 페이지 기준이며 변동될 수 있습니다.",
+        "- 이 사이트는 쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다.",
+        "",
+        "## 상품 목록",
+        "",
+    ]
+    for p in products:
+        code = code_of(p)
+        title = (p.get("title") or "").strip()
+        summary = (p.get("summary") or "").strip()
+        price = (p.get("price") or "").strip()
+        pv = price_value(p)
+        lines.append(f"### {code} · {title}")
+        lines.append(f"- 카테고리: {cat_label(p)}")
+        price_line = price
+        if pv:
+            price_line = f"{price} (등록 시점 확인가 {pv:,}원)" if price else f"등록 시점 확인가 {pv:,}원"
+        if price_line:
+            lines.append(f"- 가격대: {price_line}")
+        if summary:
+            lines.append(f"- 요약: {summary}")
+        lines.append(f"- 상세 페이지: {SITE}/p/{code}/")
+        url = (p.get("url") or "").strip()
+        if is_http(url):
+            lines.append(f"- 쿠팡 링크: {url}")
+        lines.append("")
+    lines += [
+        "## 참고",
+        "",
+        "- 각 상품 상세 페이지에는 Product·FAQPage 구조화 데이터와 자주 묻는 질문이 있습니다.",
+        "- 상품에 없는 스펙이나 후기는 지어내지 않습니다. 표기된 정보는 data/products.json의 확인 내용 기준입니다.",
+        "",
+    ]
+    return "\n".join(lines)
 
 
 # ──────────────────────────────────────────────────────────────
@@ -455,6 +785,7 @@ def render_robots() -> str:
 def build_outputs(root: Path) -> tuple[dict[str, str], list[dict]]:
     data, products = load_products(root)
     updated = str(data.get("updated") or "").strip()
+    popular = [str(c) for c in (data.get("popular") or [])]
 
     outputs: dict[str, str] = {}
     for i, p in enumerate(products):
@@ -464,9 +795,12 @@ def build_outputs(root: Path) -> tuple[dict[str, str], list[dict]]:
 
     outputs["sitemap.xml"] = render_sitemap(products, updated)
     outputs["robots.txt"] = render_robots()
+    outputs["llms.txt"] = render_llms(data, products)
 
     idx_path = root / "index.html"
     index_html = idx_path.read_text(encoding="utf-8")
+    index_html = replace_quick(index_html, render_quickpicks(products, popular))
+    index_html = replace_mainld(index_html, render_main_ld(data, products))
     outputs["index.html"] = replace_noscript(index_html, render_noscript(products))
     return outputs, products
 
@@ -517,7 +851,7 @@ def main(argv: list[str]) -> int:
 
     print(
         f"완료: 상품 페이지 {len(products)}개 (p/001 ~ p/{code_of(products[-1])}) · "
-        "sitemap.xml · robots.txt · index.html noscript 목록"
+        "sitemap.xml · robots.txt · llms.txt · index.html 추천 카드·JSON-LD·noscript 목록"
     )
     if stale:
         print("정리한 예전 페이지: " + ", ".join(str(d.relative_to(root)) for d in stale))

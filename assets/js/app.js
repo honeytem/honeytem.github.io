@@ -21,6 +21,7 @@
   var $notice = document.getElementById('notice');
   var $loading = document.getElementById('loading');
   var $toast = document.getElementById('toast');
+  var $quick = document.getElementById('quickpicks');
   var catButtons = Array.prototype.slice.call(document.querySelectorAll('.cat'));
 
   /* ── 유틸 ───────────────────────────── */
@@ -160,6 +161,9 @@
     $empty.hidden = rows.length !== 0;
     $list.hidden = rows.length === 0;
 
+    // 검색·카테고리 필터로 목록을 좁혔을 때는 첫 화면 추천 카드를 숨긴다 (기본 화면에서만 보임)
+    if ($quick) $quick.hidden = !!(state.q || state.cat !== 'all');
+
     var label;
     if (state.q) {
       label = '<b>' + rows.length + '</b>개 · <span class="q-word">‘' + esc(state.q) + '’</span> 검색 결과';
@@ -290,6 +294,38 @@
     toast('🔧 이 상품의 쿠팡 링크를 준비 중이에요. 곧 연결됩니다!');
   });
 
+  /* ── 첫 화면 추천 카드 (build_seo.py가 정적 HTML로 생성) ──
+     채널별 쿠팡 링크(?ref=instagram 등)를 같은 규칙으로 바꾸고 클릭을 센다. */
+  function updateQuickPicks() {
+    if (!$quick) return;
+    var links = $quick.querySelectorAll('a.qp[data-code]');
+    Array.prototype.forEach.call(links, function (a) {
+      var item = byCode(a.getAttribute('data-code') || '');
+      if (!item) { a.hidden = true; return; }
+      var url = linkFor(item);
+      if (typeof url === 'string' && /^https?:\/\//i.test(url)) {
+        a.setAttribute('href', url);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'sponsored noopener noreferrer');
+      }
+    });
+  }
+
+  if ($quick) {
+    $quick.addEventListener('click', function (e) {
+      var a = e.target.closest('a.qp');
+      if (!a) return;
+      var code = a.getAttribute('data-code') || '';
+      var item = byCode(code);
+      var ch = channelFromUrl();
+      track({
+        path: 'click-' + code,
+        title: '상품클릭 ' + code + (ch ? ' [' + ch + ']' : '') + (item && item.title ? ' ' + item.title : ''),
+        event: true
+      });
+    });
+  }
+
   /* ── 시작 ───────────────────────────── */
   function fromUrl() {
     var params = new URLSearchParams(window.location.search);
@@ -318,6 +354,7 @@
         $notice.hidden = state.all.length === 0;
         $loading.remove();
         renderCatCounts();
+        updateQuickPicks();
         // 상품이 없는 카테고리로 들어온 옛 링크(?cat=living 등)는 전체로 돌린다
         if (state.cat !== 'all' && !state.all.some(function (p) { return !p.hidden && p.category === state.cat; })) {
           setCat('all');
