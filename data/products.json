@@ -6,7 +6,7 @@
     "instagram": "https://www.instagram.com/honeytem_target/",
     "threads": "https://www.threads.com/@honeytem_target"
   },
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "products": [
     {
       "code": "001",
@@ -853,6 +853,54 @@
         "가성비겨울템"
       ],
       "emoji": "🚪"
+    },
+    {
+      "code": "020",
+      "title": "윤도자기 메종오브제 코지 계란찜기 세트, 오트, 1세트",
+      "category": "kitchen",
+      "summary": "뚜껑까지 도자기로 만든 전자레인지 계란찜기 세트(찜기 1P + 스팀홀 뚜껑 1P, 310ml). 계란물을 절반쯤 붓고 뚜껑을 덮어 전자레인지에 1분씩 끊어 돌리면 불 앞에 서지 않고 폭신한 계란찜이 완성돼요. 전자레인지·오븐·식기세척기 사용이 되고, 직화·인덕션에는 올릴 수 없습니다.",
+      "price": "1만 원대",
+      "priceValue": 10480,
+      "faq": [
+        {
+          "q": "용량과 구성은 어떻게 되나요?",
+          "a": "310ml 도자기 찜기 1P + 스팀홀 뚜껑 1P 세트입니다. 가로 약 11.8cm로 계란 2개(물 100ml 안팎) 분량에 맞는 크기입니다."
+        },
+        {
+          "q": "전자레인지에 돌려도 되나요?",
+          "a": "전자레인지·오븐·식기세척기 사용이 가능합니다. 가스레인지 직화나 인덕션에는 올릴 수 없습니다."
+        },
+        {
+          "q": "어떻게 사용하나요?",
+          "a": "계란물을 용기 절반 정도만 채우고 뚜껑을 덮어 전자레인지에 1분씩 끊어 3분 안팎 돌리면 됩니다. 뚜껑 스팀홀로 김이 빠져 넘침을 줄여 줍니다. 가격대는 1만 원대입니다."
+        }
+      ],
+      "image": "assets/img/020.jpg",
+      "url": "https://link.coupang.com/a/jJYtX3WymP",
+      "channels": {
+        "instagram": "https://link.coupang.com/a/jJYvWtHNqC",
+        "threads": "https://link.coupang.com/a/jJYwMJHamW",
+        "tiktok": "https://link.coupang.com/a/jJYuW4HLG0"
+      },
+      "tags": [
+        "계란찜기",
+        "전자레인지계란찜기",
+        "도자기계란찜기",
+        "계란찜",
+        "계란찜용기",
+        "윤도자기",
+        "메종오브제",
+        "코지계란찜기",
+        "전자레인지용기",
+        "뚜껑계란찜기",
+        "계란요리",
+        "아이반찬",
+        "집밥레시피",
+        "간단요리",
+        "주방용품",
+        "가성비주방템"
+      ],
+      "emoji": "🥚"
     }
   ],
   "popular": [
