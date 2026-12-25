@@ -101,7 +101,7 @@ GitHub Pages로 배포되며 주소는 **https://honeytem.github.io/** 입니다
 - `p/{번호}/index.html` — 상품별 정적 상세 페이지 (제목 `꿀템공략 017 - 상품명 | 꿀템공략`, 설명·OG·canonical, 쿠팡 링크·메인 `?q=017` 링크, 본문 FAQ 섹션)
 - `sitemap.xml` — 메인 `/` + 모든 `p/{번호}/` URL
 - `robots.txt` — `Allow: /` + `Sitemap: https://honeytem.github.io/sitemap.xml`
-- `llms.txt` — AI 챗봇·검색용 사이트 요약(사이트 정보 + 001~020 상품 코드·이름·카테고리·가격대·요약·상세/쿠팡 링크, https://llmstxt.org 형식)
+- `llms.txt` — AI 챗봇·검색용 사이트 요약(사이트 정보 + 001~021 상품 코드·이름·카테고리·가격대·요약·상세/쿠팡 링크, https://llmstxt.org 형식)
 - `index.html`의 `<!-- SEO:QUICK:START -->` ~ `<!-- SEO:QUICK:END -->` — 첫 화면 추천 카드(최신 상품 1개 + 인기 상품 2개, 카드 전체가 쿠팡 단축 링크로 가는 앵커). JS가 채널 꼬리표(`?ref=instagram` 등)에 맞게 링크를 바꿉니다.
 - `index.html`의 `<head>` `<!-- SEO:MAINLD:START -->` ~ `<!-- SEO:MAINLD:END -->` — 메인 JSON-LD(`WebSite` + `Organization`(sameAs 인스타·스레드·틱톡) + `ItemList` 17개)
 - `index.html`의 `<noscript>` 안(`<!-- SEO:LIST:START -->` ~ `<!-- SEO:LIST:END -->`) — 전체 상품 목록 요약. JS가 켜진 브라우저에서는 보이지 않고 기존 검색·UTM 분기·GoatCounter 추적에 영향이 없습니다.
