@@ -161,42 +161,61 @@ def load_products(root: Path) -> tuple[dict, list[dict]]:
 # ──────────────────────────────────────────────────────────────
 # 상품 상세 페이지 (p/{code}/index.html)
 # ──────────────────────────────────────────────────────────────
+def display_title(p: dict) -> str:
+    """첫 화면용 간결 상품명. products.json에 shortTitle이 있으면 그것을, 없으면 제목 끝 괄호만 뗀 값을 쓴다."""
+    short = str(p.get("shortTitle") or "").strip()
+    return short or short_title(p.get("title") or "")
+
+
+def checked_when(updated: str) -> str:
+    """가격 확인 시점 표기: '2026-12-25' -> '2026.12.25 확인 기준'."""
+    text = (updated or "").strip()
+    m = re.match(r"^(\d{4})-(\d{2})-(\d{2})", text)
+    if m:
+        return f"{m.group(1)}.{m.group(2)}.{m.group(3)} 확인 기준"
+    return f"{text} 확인 기준" if text else "등록 시점 확인 기준"
+
+
 DETAIL_CSS = """
-:root{--bg:#0b1424;--bg-soft:#101c30;--surface:#152137;--surface-2:#1a2942;--line:rgba(255,255,255,.075);--line-gold:rgba(247,183,51,.22);--gold:#f7b733;--gold-soft:rgba(247,183,51,.12);--text:#eef3fb;--muted:#93a2b9;--muted-2:#6f7e96;--radius:18px;--shadow:0 10px 28px -14px rgba(0,0,0,.85)}
+:root{--bg:#0b1424;--surface:#152137;--surface-2:#1a2942;--line:rgba(255,255,255,.075);--line-gold:rgba(247,183,51,.22);--gold:#f7b733;--gold-soft:rgba(247,183,51,.12);--text:#eef3fb;--muted:#93a2b9;--muted-2:#6f7e96;--radius:20px;--shadow:0 12px 30px -14px rgba(0,0,0,.85)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0;background:radial-gradient(120% 55% at 50% -6%,#1a2c4a 0,rgba(26,44,74,0) 62%),var(--bg);background-attachment:fixed;color:var(--text);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;font-size:15px;line-height:1.5;letter-spacing:-.01em;min-height:100vh}
-.wrap{width:100%;max-width:560px;margin:0 auto;padding:0 16px 40px}
-.top{display:flex;justify-content:center;padding:26px 0 0}
-.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
-.brand img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid rgba(247,183,51,.55);background:var(--surface)}
-.brand b{display:block;font-size:17px;font-weight:800;letter-spacing:-.03em;line-height:1.2}
-.brand small{display:block;font-size:12px;color:var(--muted);font-weight:500}
-.crumb{margin:18px 2px 10px;font-size:12px;color:var(--muted-2);font-weight:600}
+.wrap{width:100%;max-width:520px;margin:0 auto;padding:0 16px 40px}
+.screen{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding-bottom:10px}
+.top{display:flex;padding:12px 2px 10px}
+.brand{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:inherit}
+.brand img{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid rgba(247,183,51,.55);background:var(--surface)}
+.brand b{display:block;font-size:15px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
+.brand small{display:block;font-size:11px;color:var(--muted);font-weight:500;line-height:1.2}
+.card{padding:12px 12px 14px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(175deg,var(--surface) 0%,#111c2e 100%);box-shadow:var(--shadow)}
+.shot{position:relative;margin:0;aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:#fff;display:grid;place-items:center;border:1px solid rgba(255,255,255,.06)}
+.shot img{display:block;width:100%;height:100%;object-fit:cover}
+.shot .emoji{font-size:72px;line-height:1}
+.badge{position:absolute;top:10px;left:10px;display:inline-flex;align-items:baseline;gap:5px;padding:5px 11px;border-radius:999px;background:rgba(8,14,24,.84);border:1px solid rgba(247,183,51,.5);color:#ffe0a0;font-size:11.5px;font-weight:800;letter-spacing:.02em;line-height:1.2}
+.badge b{font-size:15px;font-weight:900;color:#ffd25e;letter-spacing:.03em}
+.cat{position:absolute;top:10px;right:10px;padding:5px 10px;border-radius:999px;background:rgba(8,14,24,.84);border:1px solid var(--line);color:#dfe8f6;font-size:11.5px;font-weight:700;line-height:1.2}
+h1{margin:13px 2px 0;font-size:19px;line-height:1.34;font-weight:800;letter-spacing:-.025em;color:#f2f6fd;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.price{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;margin:9px 2px 0}
+.price b{padding:4px 11px;border-radius:999px;border:1px solid var(--line-gold);background:var(--gold-soft);font-size:14px;font-weight:800;color:#ffd98a;line-height:1.35;letter-spacing:-.01em}
+.price span{font-size:11.5px;color:var(--muted);font-weight:600}
+.cta{display:flex;align-items:center;justify-content:center;gap:6px;min-height:60px;margin-top:14px;padding:0 16px;border-radius:16px;font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.25;color:#231a05;text-align:center;text-decoration:none;background:linear-gradient(160deg,#ffd25e,#f0a70c);box-shadow:0 12px 26px -12px rgba(247,183,51,.95);transition:transform .16s ease,filter .16s ease}
+.cta:hover{filter:brightness(1.05)}
+.cta:active{transform:scale(.985)}
+.cta[aria-disabled="true"]{background:#2a3750;color:var(--muted);box-shadow:none}
+.disclosure{margin:9px 4px 0;font-size:11.5px;line-height:1.5;color:#a7b4c8;text-align:center;word-break:keep-all}
+.hint{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:6px;padding:16px 0 4px;font-size:12.5px;font-weight:700;color:var(--muted);text-decoration:none}
+.hint .arrow{display:inline-block;font-size:13px;color:var(--gold)}
+.hint:hover{color:#ffe0a0}
+.below{padding-top:6px}
+.crumb{margin:4px 2px 0;font-size:12px;color:var(--muted-2);font-weight:600}
 .crumb a{color:var(--muted);text-decoration:none}
 .crumb a:hover{color:var(--gold)}
-.card{padding:16px;border-radius:var(--radius);border:1px solid var(--line);background:linear-gradient(175deg,var(--surface) 0%,#111c2e 100%);box-shadow:var(--shadow)}
-.hero{display:flex;gap:15px;align-items:flex-start}
-.thumb{position:relative;flex:0 0 auto;width:132px;height:132px;border-radius:16px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(150deg,#1e2f4c,#24395c);border:1px solid rgba(255,255,255,.07)}
-.thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.thumb .emoji{font-size:44px;line-height:1}
-.thumb .code{position:absolute;left:0;right:0;bottom:0;padding:14px 0 5px;text-align:center;font-size:12px;font-weight:800;letter-spacing:.06em;color:#ffe0a0;background:linear-gradient(180deg,rgba(8,14,24,0),rgba(8,14,24,.86))}
-.info{min-width:0;flex:1 1 auto}
-.kicker{margin:0 0 5px;font-size:12px;font-weight:800;color:var(--gold);letter-spacing:.01em}
-.kicker .cat{margin-left:7px;padding-left:8px;border-left:1px solid var(--line);font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.01em}
-h1{margin:0;font-size:18px;line-height:1.36;font-weight:800;letter-spacing:-.02em;word-break:keep-all;color:#f2f6fd}
-.price{display:inline-block;margin:8px 0 0;padding:3px 10px;border-radius:999px;border:1px solid var(--line-gold);background:var(--gold-soft);font-size:12.5px;font-weight:800;color:#ffd98a}
-.summary{margin:14px 0 0;font-size:14px;line-height:1.62;color:#cfd9e8;word-break:keep-all}
-.cta{display:flex;flex-direction:column;gap:8px;margin-top:16px}
-.btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 16px;border-radius:14px;font-size:14.5px;font-weight:800;letter-spacing:-.01em;text-decoration:none;transition:transform .16s ease,filter .16s ease}
-.btn:active{transform:scale(.985)}
-.btn-gold{color:#231a05;background:linear-gradient(160deg,#ffd25e,#f0a70c);box-shadow:0 8px 18px -10px rgba(247,183,51,.9)}
-.btn-gold:hover{filter:brightness(1.05)}
-.btn-ghost{color:#ffe0a0;border:1px solid var(--line-gold);background:rgba(247,183,51,.07)}
-.btn-ghost:hover{background:rgba(247,183,51,.14)}
-.note{margin:12px 0 0;font-size:11px;line-height:1.5;color:var(--muted-2);text-align:center;word-break:keep-all}
-.sec{margin-top:16px;padding:15px 16px;border-radius:var(--radius);border:1px solid var(--line);background:rgba(255,255,255,.025)}
+.sec{margin-top:14px;padding:15px 16px;border-radius:var(--radius);border:1px solid var(--line);background:rgba(255,255,255,.025)}
 .sec h2{margin:0 0 9px;font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.01em}
+.summary{margin:0;font-size:14px;line-height:1.68;color:#cfd9e8;word-break:keep-all}
+.official{margin:12px 0 0;padding-top:11px;border-top:1px solid var(--line);font-size:12px;line-height:1.55;color:var(--muted-2);word-break:keep-all}
+.meta-note{margin:10px 0 0;font-size:12px;line-height:1.55;color:var(--muted-2);word-break:keep-all}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
 .chips li{padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.035);font-size:12px;color:#b9c6d9;font-weight:600}
 .faq-list{margin:0;display:flex;flex-direction:column;gap:11px}
@@ -205,22 +224,25 @@ h1{margin:0;font-size:18px;line-height:1.36;font-weight:800;letter-spacing:-.02e
 .faq-item dt::before{content:"Q. ";color:var(--gold)}
 .faq-item dd{margin:4px 0 0;font-size:13px;line-height:1.62;color:#b9c6d9;word-break:keep-all}
 .faq-item dd::before{content:"A. ";color:var(--muted);font-weight:700}
-.pager{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.pager{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .pager a{display:block;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:#e8eefa;text-decoration:none;font-size:13px;font-weight:700;word-break:keep-all}
 .pager a:hover{border-color:var(--line-gold)}
 .pager small{display:block;margin-bottom:2px;font-size:11px;color:var(--muted-2);font-weight:600}
-footer{margin-top:22px;text-align:center;font-size:11px;line-height:1.6;color:var(--muted-2);word-break:keep-all}
+footer{margin-top:20px;text-align:center;font-size:11px;line-height:1.6;color:var(--muted-2);word-break:keep-all}
 footer p{margin:0}
 footer a{color:var(--muted);text-decoration:none}
 footer .home-link{display:inline-block;margin-bottom:10px;font-size:13px;font-weight:800;color:#ffd98a}
-@media (min-width:600px){.wrap{padding:0 20px 48px}.thumb{width:150px;height:150px}h1{font-size:19px}}
-@media (prefers-reduced-motion:reduce){*{transition-duration:.001ms !important}}
+footer .btn-ghost{display:flex;align-items:center;justify-content:center;min-height:46px;margin:0 0 12px;padding:0 14px;border-radius:14px;border:1px solid var(--line-gold);background:rgba(247,183,51,.07);color:#ffe0a0;font-size:13px;font-weight:800;text-decoration:none}
+footer .btn-ghost:hover{background:rgba(247,183,51,.14)}
+@media (min-width:600px){.wrap{padding:0 20px 48px}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.001ms !important}html{scroll-behavior:auto}}
 """.strip()
 
 
-def render_detail(p: dict, prev_p: dict | None, next_p: dict | None) -> str:
+def render_detail(p: dict, prev_p: dict | None, next_p: dict | None, updated: str = "") -> str:
     code = code_of(p)
     title = (p.get("title") or "").strip()
+    name = display_title(p)
     summary = (p.get("summary") or "").strip()
     price = (p.get("price") or "").strip()
     tags = [t for t in (p.get("tags") or []) if t]
@@ -231,23 +253,44 @@ def render_detail(p: dict, prev_p: dict | None, next_p: dict | None) -> str:
     pdesc = meta_description(p)
     keywords = ", ".join([f"꿀템공략 {code}", title] + tags)
 
+    # 첫 화면: 번호 배지 + 상품 이미지 + 간결한 상품명(2줄) + 가격(확인 시점)
     if p.get("image"):
         thumb = (
             f'<img src="{esc(abs_url(p["image"]))}" alt="{esc(f"꿀템공략 {code} {title}")}" '
-            f'width="600" height="600" decoding="async">'
+            f'width="600" height="600" fetchpriority="high" decoding="async">'
         )
     else:
         thumb = f'<span class="emoji" aria-hidden="true">{esc(cat_emoji(p))}</span>'
 
+    # 첫 화면: 큰 메인 CTA 1개 (기본 링크, ?ref= 채널값은 아래 스크립트가 채널별 링크로 바꾼다)
     if is_http(url):
         cta = (
-            f'<a class="btn btn-gold" id="coupang" href="{esc(url)}" target="_blank" '
-            f'rel="sponsored noopener noreferrer">🛒 쿠팡에서 보기</a>'
+            f'<a class="cta" id="coupang" href="{esc(url)}" target="_blank" '
+            f'rel="sponsored noopener noreferrer">쿠팡에서 상품·최신가 보기 →</a>'
         )
     else:
-        cta = '<span class="btn btn-gold" aria-disabled="true">쿠팡 링크 준비 중</span>'
+        cta = '<span class="cta" aria-disabled="true">쿠팡 링크 준비 중</span>'
 
-    price_html = f'<p class="price">가격대 {esc(price)}</p>' if price else ""
+    pv = price_value(p)
+    price_label = price or (f"{pv:,}원" if pv else "가격 확인")
+    price_kind = "가격대" if "원대" in price_label else "확인가"
+    price_html = (
+        f'<p class="price"><b>{price_kind} {esc(price_label)}</b>'
+        f'<span>{esc(checked_when(updated))}</span></p>'
+    )
+
+    # 첫 화면 아래: 상품 설명(요약·공식 상품명·가격 안내) + FAQ + 키워드 + 이전·다음 + 전체 목록
+    official_html = ""
+    if name != title and title:
+        official_html = f'<p class="official">쿠팡 등록 상품명: {esc(title)}</p>'
+    summary_html = (
+        '<section class="sec" aria-label="상품 설명">'
+        "<h2>상품 설명</h2>"
+        f'<p class="summary">{esc(summary)}</p>'
+        f"{official_html}"
+        '<p class="meta-note">가격·재고·배송은 쿠팡에서 확인해 주세요. 표시 가격은 확인 시점 기준이라 변동될 수 있습니다.</p>'
+        "</section>"
+    )
 
     if tags:
         chips = "".join(f"<li>#{esc(t)}</li>" for t in tags)
@@ -313,7 +356,6 @@ def render_detail(p: dict, prev_p: dict | None, next_p: dict | None) -> str:
     }
     if p.get("image"):
         product_ld["image"] = abs_url(p["image"])
-    pv = price_value(p)
     if is_http(url) and pv:
         product_ld["offers"] = {
             "@type": "Offer",
@@ -393,48 +435,47 @@ def render_detail(p: dict, prev_p: dict | None, next_p: dict | None) -> str:
 <body>
 <main class="wrap">
 
-  <header class="top">
-    <a class="brand" href="{SITE}/" aria-label="꿀템공략 홈">
-      <img src="{SITE}/assets/img/profile.png" width="44" height="44" alt="꿀템공략 프로필 이미지">
-      <span><b>꿀템공략</b><small>@honeytem_target</small></span>
-    </a>
-  </header>
+  <div class="screen">
+    <header class="top">
+      <a class="brand" href="{SITE}/" aria-label="꿀템공략 홈">
+        <img src="{SITE}/assets/img/profile.png" width="30" height="30" alt="꿀템공략 프로필 이미지">
+        <span><b>꿀템공략</b><small>@honeytem_target</small></span>
+      </a>
+    </header>
 
-  <nav class="crumb" aria-label="현재 위치">
-    <a href="{SITE}/">홈</a> › <span>꿀템공략 {esc(code)}</span>
-  </nav>
-
-  <article class="card">
-    <div class="hero">
-      <div class="thumb">
+    <article class="card" aria-label="꿀템공략 {esc(code)} 상품">
+      <figure class="shot">
         {thumb}
-        <span class="code">{esc(code)}</span>
-      </div>
-      <div class="info">
-        <p class="kicker">꿀템공략 {esc(code)}<span class="cat">{esc(cat_label(p))}</span></p>
-        <h1>{esc(title)}</h1>
-        {price_html}
-      </div>
-    </div>
-    <p class="summary">{esc(summary)}</p>
-    <div class="cta">
+        <span class="badge">꿀템공략 <b>{esc(code)}</b></span>
+        <span class="cat">{esc(cat_label(p))}</span>
+      </figure>
+      <h1>{esc(name)}</h1>
+      {price_html}
       {cta}
-      <a class="btn btn-ghost" id="home-search" href="{SITE}/?q={esc(code)}">꿀템공략 메인에서 {esc(code)}번 검색 →</a>
-    </div>
-    <p class="note">가격·재고·배송은 쿠팡에서 확인해 주세요. 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
-  </article>
+      <p class="disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    </article>
 
-  {faq_html}
+    <a class="hint" href="#detail"><span>상품 설명 · 자주 묻는 질문 보기</span><span class="arrow" aria-hidden="true">↓</span></a>
+  </div>
 
-  {tags_html}
+  <div class="below" id="detail">
+    <nav class="crumb" aria-label="현재 위치"><a href="{SITE}/">홈</a> › <span>꿀템공략 {esc(code)}</span></nav>
 
-  {pager_html}
+    {summary_html}
 
-  <footer>
-    <a class="home-link" href="{SITE}/">꿀템공략 전체 상품 보기 →</a>
-    <p>채널: <a href="{brand['instagram']}" rel="noopener noreferrer">인스타그램 @honeytem_target</a> · <a href="{brand['threads']}" rel="noopener noreferrer">스레드 @honeytem_target</a> · <a href="{brand['tiktok']}" rel="noopener noreferrer">틱톡 @honeytem_target</a></p>
-    <p>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
-  </footer>
+    {faq_html}
+
+    {tags_html}
+
+    {pager_html}
+
+    <footer>
+      <a class="home-link" href="{SITE}/">꿀템공략 전체 상품 보기 →</a>
+      <a class="btn-ghost" id="home-search" href="{SITE}/?q={esc(code)}">꿀템공략 메인에서 {esc(code)}번 검색 →</a>
+      <p>채널: <a href="{brand['instagram']}" rel="noopener noreferrer">인스타그램 @honeytem_target</a> · <a href="{brand['threads']}" rel="noopener noreferrer">스레드 @honeytem_target</a> · <a href="{brand['tiktok']}" rel="noopener noreferrer">틱톡 @honeytem_target</a></p>
+      <p>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    </footer>
+  </div>
 
 </main>
 <script>
@@ -791,7 +832,7 @@ def build_outputs(root: Path) -> tuple[dict[str, str], list[dict]]:
     for i, p in enumerate(products):
         prev_p = products[i - 1] if i > 0 else None
         next_p = products[i + 1] if i + 1 < len(products) else None
-        outputs[f"p/{code_of(p)}/index.html"] = render_detail(p, prev_p, next_p)
+        outputs[f"p/{code_of(p)}/index.html"] = render_detail(p, prev_p, next_p, updated)
 
     outputs["sitemap.xml"] = render_sitemap(products, updated)
     outputs["robots.txt"] = render_robots()
